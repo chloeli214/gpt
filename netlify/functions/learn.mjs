@@ -1,0 +1,24 @@
+export const config={path:'/api/*'};
+const backend='https://mallang-land-korean-park.lichloe214.chatgpt.site';
+const noStore={'cache-control':'no-store'};
+const json=(body,status=200)=>Response.json(body,{status,headers:noStore});
+export default async function handler(req){
+ const {pathname,origin}=new URL(req.url),status=pathname==='/api/status';
+ if(!status&&!['/api/mascot','/api/fish','/api/fish-status'].includes(pathname))return json({error:'owner'},403);
+ if(status?req.method!=='GET':req.method!=='POST'||req.headers.get('origin')!==origin||!req.headers.get('content-type')?.startsWith('application/json'))return json({error:'request'},403);
+ try{
+   let body;
+   if(!status){
+     const raw=await req.text();if(raw.length>11000)return json({error:'size'},413);
+     const {language,question,context,level,group,friend,history,role,text}=JSON.parse(raw);
+     body=JSON.stringify(pathname==='/api/mascot'?{task:'question',language,question,context,level,group,friend,history}:pathname==='/api/fish'?{role,text}:{})
+   }
+   const reply=await fetch(backend+pathname,{method:req.method,headers:{'Content-Type':'application/json',Origin:backend},body,redirect:'error',signal:AbortSignal.timeout(31000)});
+   if(reply.headers.get('content-type')?.startsWith('application/json')){
+     const info=await reply.json();
+     return json(status?{available:false,voiceOwner:false,mascotReady:info.mascotReady===true,provider:info.provider,voices:[]}:info,reply.status)
+   }
+   if(pathname==='/api/fish'&&reply.ok&&reply.headers.get('content-type')?.startsWith('audio/mpeg'))return new Response(reply.body,{headers:{...noStore,'content-type':'audio/mpeg'}})
+ }catch{}
+ return json({error:'upstream'},502)
+}
