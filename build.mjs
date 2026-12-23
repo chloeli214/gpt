@@ -16,7 +16,7 @@ async function install(file,expected){
  }
  if(createHash('sha256').update(data).digest('base64')!==expected)throw Error('Version mismatch '+file);
  if(file==='app/fish.js')data=data.toString().replace("location.hostname==='mallang-land-korean-park.lichloe214.chatgpt.site'","true");
- if(file==='precache.js')data=data.toString().replace('self.PARK_BUILD = "','self.PARK_BUILD = "hk4-');
+ if(file==='precache.js')data=data.toString().replace('self.PARK_BUILD = "','self.PARK_BUILD = "hk5-');
  if(file==='app/accounts.js')data=data.toString().replace('No ChatGPT account needed.', 'Moving here? Create a pass, then import your backup in Settings.').replace('無需 ChatGPT 帳號。','轉到香港版？建立通行證後，可在設定匯入備份。');
  await mkdir(dirname('public/'+file),{recursive:true});await writeFile('public/'+file,data);
  if(++done%200===0)console.log('Verified',done)
@@ -49,3 +49,29 @@ for(const name of ['index.html','manifest.webmanifest',...['accounts','welcome',
     .replace('<title>RIIZING LAND · 라이징 랜드 · 我的韓語遊樂園</title>','<title>RIIZING LAND · 라이징 랜드</title>\n<meta name="apple-mobile-web-app-title" content="RIIZING LAND">');
   await writeFile(path,branded);
 }
+
+async function change(file,from,to){
+ const path='public/'+file,src=await readFile(path,'utf8');
+ if(!src.includes(from))throw Error(file+' changed');
+ await writeFile(path,src.replace(from,to))
+}
+await change('app/accounts.js','let record=await read(id)',`// Unlock one silent context inside the submit gesture, before asynchronous login.
+   try{
+     const Audio=window.AudioContext||window.webkitAudioContext;
+     const ctx=M.entryContext??=new Audio();
+     ctx.resume().catch(()=>{});
+     const pulse=ctx.createBufferSource();
+     pulse.buffer=ctx.createBuffer(1,1,ctx.sampleRate);
+     pulse.connect(ctx.destination);pulse.start();
+   }catch{}
+   let record=await read(id)`);
+await change('app/sound.js','ctx=new Audio();','ctx=M.entryContext||new Audio();delete M.entryContext;');
+await change('app/main.js','S.last=M.current;M.render();',`S.last=M.current;M.render();
+  if(S.audio.enabled&&!S.audio.paused&&!S.audio.muted&&S.audio.music&&!M.loadFailed)M.sound.userGesture();`);
+await change('data/music.js','const prefs={muted:false,enabled:false','const prefs={entryMusic:true,muted:false,enabled:true');
+await change('app/core.js','if(M.local&&!M.loadFailed)M.local.raw=null;',`const previous=M.local?.raw?.audio;
+  if(previous?.enabled===false&&previous.entryMusic===undefined){
+    const defaults=M.cleanAudio({});
+    if(Object.keys(defaults).every(k=>k==='enabled'||k==='entryMusic'||JSON.stringify(previous[k])===JSON.stringify(defaults[k])))S.audio.enabled=true;
+  }
+  if(M.local&&!M.loadFailed)M.local.raw=null;`);
