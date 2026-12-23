@@ -146,3 +146,35 @@
 .hk-fitting .room-stock{grid-template-columns:repeat(3,minmax(0,1fr))}
 .hk-fitting .room-stock span,.room-label b{overflow-wrap:anywhere}
 .cottage-page .room-toolbar,.cottage-page .topics{flex-wrap:wrap}
+
+/* The public host adds a 202 × 64 floating badge after page load. */
+@media (max-width:950px){
+  html:has(:is(#nl-badge-frame,.nl-badge-frame)){
+    --host-space:max(68px,env(safe-area-inset-bottom,0px));
+    scroll-padding-bottom:calc(94px + var(--host-space));
+  }
+  html:has(:is(#nl-badge-frame,.nl-badge-frame)) .head-inner nav{
+    padding-bottom:var(--host-space);
+  }
+  html:has(:is(#nl-badge-frame,.nl-badge-frame)) main.shell{
+    padding-bottom:calc(160px + var(--host-space));
+  }
+  html:has(:is(#nl-badge-frame,.nl-badge-frame)) #pocket:not(.daily-dock){
+    bottom:calc(84px + var(--host-space));
+  }
+  html:has(:is(#nl-badge-frame,.nl-badge-frame)) #toast{bottom:calc(100px + var(--host-space))}
+  html:has(:is(#nl-badge-frame,.nl-badge-frame)) #pocket:has(.tutor-window){
+    bottom:var(--host-space);
+  }
+  html:has(:is(#nl-badge-frame,.nl-badge-frame)) .tutor-window{
+    height:min(650px,calc(100dvh - 16px - var(--host-space)))
+  }
+}
+@media (min-width:640px) and (max-width:950px) and (orientation:landscape){
+  html:has(:is(#nl-badge-frame,.nl-badge-frame)) .head-inner nav{
+    padding:7px 210px max(8px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left));
+  }
+  html:has(:is(#nl-badge-frame,.nl-badge-frame)) #pocket:not(.daily-dock):not(:has(.tutor-window)){
+    bottom:calc(84px + env(safe-area-inset-bottom))
+  }
+}

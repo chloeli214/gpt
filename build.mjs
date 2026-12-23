@@ -16,7 +16,7 @@ async function install(file,expected){
  }
  if(createHash('sha256').update(data).digest('base64')!==expected)throw Error('Version mismatch '+file);
  if(file==='app/fish.js')data=data.toString().replace("location.hostname==='mallang-land-korean-park.lichloe214.chatgpt.site'","true");
- if(file==='precache.js')data=data.toString().replace('self.PARK_BUILD = "','self.PARK_BUILD = "hk2-');
+ if(file==='precache.js')data=data.toString().replace('self.PARK_BUILD = "','self.PARK_BUILD = "hk3-');
  if(file==='app/accounts.js')data=data.toString().replace('No ChatGPT account needed.', 'Moving here? Create a pass, then import your backup in Settings.').replace('無需 ChatGPT 帳號。','轉到香港版？建立通行證後，可在設定匯入備份。');
  await mkdir(dirname('public/'+file),{recursive:true});await writeFile('public/'+file,data);
  if(++done%200===0)console.log('Verified',done)
