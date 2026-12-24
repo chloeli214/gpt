@@ -4,6 +4,14 @@ const noStore={'cache-control':'no-store'};
 const json=(body,status=200)=>Response.json(body,{status,headers:noStore});
 export default async function handler(req){
  const {pathname,origin}=new URL(req.url),status=pathname==='/api/status';
+ if(req.method==='GET'&&(pathname==='/api/course-progress'||/^\/api\/recordings\/[a-z]+\/[0-9a-f]{64}$/.test(pathname))){
+   try{
+     const r=await fetch(backend+pathname,{redirect:'error',signal:AbortSignal.timeout(7000)});
+     if(pathname==='/api/course-progress')return json(await r.json(),r.status);
+     if(!r.ok||!r.headers.get('content-type')?.startsWith('audio/mpeg'))return new Response(null,{status:204,headers:noStore});
+     return new Response(r.body,{headers:{'content-type':'audio/mpeg','Cache-Control':'public,max-age=86400','Netlify-CDN-Cache-Control':'public,s-maxage=604800'}})
+   }catch{return json({error:'offline'},502)}
+ }
  if(!status&&!['/api/mascot','/api/fish','/api/fish-status'].includes(pathname))return json({error:'owner'},403);
  if(status?req.method!=='GET':req.method!=='POST'||req.headers.get('origin')!==origin||!req.headers.get('content-type')?.startsWith('application/json'))return json({error:'request'},403);
  try{
