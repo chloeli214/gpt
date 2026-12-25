@@ -10,3 +10,10 @@
   for = "/precache.js"
   [headers.values]
     Cache-Control = "no-cache"
+
+[functions."circle"]
+  node_bundler = "esbuild"
+  external_node_modules = ["pg"]
+[functions."circle-cleanup"]
+  node_bundler = "esbuild"
+  external_node_modules = ["pg"]

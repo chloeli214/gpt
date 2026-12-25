@@ -76,3 +76,11 @@ await change('app/core.js','if(M.local&&!M.loadFailed)M.local.raw=null;',`const 
   }
   if(M.local&&!M.loadFailed)M.local.raw=null;`);
 await change('app/main.js','M.afterExtras(route);','M.afterExtras(route);M.warmVoices?.();');
+
+// Keep the base passport format and offline learning pack intact.
+await change('app/accounts.js','M.local={name:record.name,',
+  (await readFile('social/pass.inc','utf8'))+'   M.local={circleKey,name:record.name,');
+await change('index.html','<script type="text/plain" data-module="./app/main.js">',
+  '<script type="text/plain" data-module="./app/circle.js"></script>\n<script type="text/plain" data-module="./app/main.js">');
+await change('precache.js','"hk6-','"hk8-circle-');
+await change('precache.js','self.PARK_FILES = [','self.PARK_FILES = [\n  "./app/circle.js",');

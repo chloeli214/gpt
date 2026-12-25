@@ -127,7 +127,7 @@
   M.on('wall',id=>{S.world.wall=id;M.render()});
   M.on('profile-edit',()=>{document.querySelector('form[data-form=profile]')?.scrollIntoView({block:'start'})});
   M.route('cottage',()=>`<main class="shell cottage-page" id="main">${M.backbar()}<div class="life-title"><div>${M.pageHead(T('My Cottage','我的小屋'),T('A little room for you and ','你和夥伴的小天地 · ')+residents().map(id=>h(M.name(id))).join(' · '),'home','mint')}</div>
-    <div class="actions">${btn('profile-edit','',T('Edit profile','編輯個人檔案'),'btn outline','settings')}${btn('go','shop',T('Shop','商店')+' · '+S.coins,'btn outline','coin')}</div></div>
+    <div class="actions">${btn('go','circle',T('Park friends','樂園好友'),'btn primary','heart')}${btn('profile-edit','',T('Edit profile','編輯個人檔案'),'btn outline','settings')}${btn('go','shop',T('Shop','商店')+' · '+S.coins,'btn outline','coin')}</div></div>
     <div class="cottage-grid">${room()}<aside class="panel furnishing-box"><h2>${T('My collection','我的收藏')}</h2>
     <div class="segmented topics">${[['furniture','Furniture','家具'],['wall','Walls','牆紙'],['wardrobe','Changing room','更衣室']].map(([k,en,zh])=>`<button data-act="room-tab" data-v="${k}" aria-pressed="${tab===k}">${T(en,zh)}</button>`).join('')}</div>
     ${inventory()}<div class="actions">${M.eventButton()}${btn('go','friend/'+S.profile.friend,T('Visit friend','和夥伴玩'),'text-btn','heart')}</div></aside></div>

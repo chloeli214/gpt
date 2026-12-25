@@ -178,3 +178,15 @@
     bottom:calc(84px + env(safe-area-inset-bottom))
   }
 }
+
+/* Park friends */
+.circle-page .panel{margin-block:1rem;overflow-wrap:anywhere}
+.circle-page .actions,.circle-row{display:flex;align-items:center;flex-wrap:wrap;gap:.65rem;margin-block:.7rem}
+.circle-row{justify-content:space-between;border-top:2px dashed #ecd9cc}
+.circle-code{font:700 1rem ui-monospace,monospace;letter-spacing:.045em;user-select:all;background:#fff1dc;padding:.6rem;border-radius:1rem}
+.circle-quiz{padding:1rem;border-radius:1.25rem;background:#ecf8f2;margin-block:.7rem}
+.circle-page summary{cursor:pointer;padding-block:.7rem}
+.circle-page .room-piece{pointer-events:none}
+.circle-page [data-act=circle-sticker]{font-size:1.55rem}
+.circle-page .paper-form input{min-width:0;max-width:100%}
+.circle-page[aria-busy="true"]{opacity:.78;cursor:progress}

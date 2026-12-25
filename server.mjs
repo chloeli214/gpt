@@ -5,6 +5,11 @@ const files=JSON.parse(readFileSync('release.json','utf8'));
 const backend='https://mallang-land-korean-park.lichloe214.chatgpt.site';
 const types={'.webmanifest':'application/manifest+json','.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css','.svg':'image/svg+xml','.ttf':'font/ttf','.png':'image/png','.webp':'image/webp','.wav':'audio/wav','.m4a':'audio/mp4','.txt':'text/plain'};
 const host=process.env.RENDER_EXTERNAL_HOSTNAME;
+files['app/circle.js']=true;
+const localFriends=process.argv.includes('--local-friends');
+if(localFriends&&host)throw Error('Local friends tests require loopback');
+const social=localFriends?await import('./social/service.mjs'):null;
+const database=localFriends?(await import('./social/sqlite.mjs')).store(process.env.FRIENDS_LOCAL_FILE||':memory:'):null;
 const port=Number(process.env.PORT||4289);
 const origin=host?'https://'+host:'http://127.0.0.1:'+port;
 const send=(res,status,body)=>{res.writeHead(status,{'Content-Type':'application/json','Cache-Control':'no-store'});res.end(JSON.stringify(body))};
@@ -37,7 +42,23 @@ createServer(async(req,res)=>{
  try{
   res.setHeader('X-Content-Type-Options','nosniff');res.setHeader('Referrer-Policy','no-referrer');
   const path=decodeURIComponent(new URL(req.url,origin).pathname);
+  if(localFriends){
+    if(req.headers.host!==new URL(origin).host)return send(res,403,{});
+    res.setHeader('Content-Security-Policy',"connect-src 'self'; frame-ancestors 'none'; form-action 'self'; base-uri 'self'");
+  }
   if(path==='/healthz')return send(res,200,{ready:true});
+  if(localFriends&&path==='/friends-api'){
+    if(req.method!=='POST')return send(res,405,{});
+    let body='';
+    for await(const chunk of req){
+      body+=chunk;
+      if(body.length>6000)return send(res,413,{});
+    }
+    const response=await social.friends(new Request(origin+path,{method:'POST',headers:req.headers,body}),origin,database.transaction);
+    res.writeHead(response.status,Object.fromEntries(response.headers));
+    return res.end(await response.text());
+  }
+  if(localFriends&&path.startsWith('/api/'))return send(res,path==='/api/status'?200:503,{available:false});
   if(path.startsWith('/api/'))return await api(req,res,path);
   const name=path==='/'?'index.html':path.slice(1);
   if(!Object.hasOwn(files,name)||!['GET','HEAD'].includes(req.method))return send(res,404,{error:'missing'});
