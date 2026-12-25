@@ -37,6 +37,7 @@ export function createHandlers(env,open=connect){
     async sweep(_req,context){
       if(!published(context,env)||env.RIIZING_FRIENDS_CLEANUP!=='enabled')return;
       await cleanup(await transaction());
+      console.info("circle_cleanup_committed");
     }
   };
 }

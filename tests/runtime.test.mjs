@@ -74,7 +74,7 @@ test('actual function entry points pass Netlify context, use distinct switches a
   const {default:api,config:apiConfig}=await import('../netlify/functions/circle.mjs');
   const {default:sweep,config:schedule}=await import('../netlify/functions/circle-cleanup.mjs');
   assert.equal(apiConfig.path,'/friends-api');
-  assert.deepEqual(schedule,{schedule:'17 * * * *'});
+  assert.deepEqual(schedule,{schedule:'55 * * * *'});
   const db=store();t.after(db.close);
   const settings={...env};
   let runs=0;
@@ -111,4 +111,24 @@ test('cleanup-only mode preserves active accounts and drains expired accounts in
   await h.sweep(null,context);
   assert.deepEqual((await count()).map(r=>r.code),[me]);
   assert.equal((await active()).me,me);
+});
+
+test('cleanup marker follows commit and is absent for disabled, skipped or rolled back runs',async t=>{
+  const events=[];
+  t.mock.method(console,'info',(...args)=>events.push(args));
+  const db=store();t.after(db.close);
+  const settings={...env,RIIZING_FRIENDS:'off'};
+  let abort=true;
+  const h=createHandlers(settings,()=>async fn=>{
+    await db.transaction(async q=>{await fn(q);if(abort)throw Error('rollback')});
+    events.push('commit');
+  });
+  await h.sweep(null,{site,deploy:{...deploy,published:false}});
+  await assert.rejects(h.sweep(null,context),/rollback/);
+  assert.deepEqual(events,[]);
+  abort=false;
+  await h.sweep(null,context);
+  settings.RIIZING_FRIENDS_CLEANUP='off';
+  await h.sweep(null,context);
+  assert.deepEqual(events,['commit',['circle_cleanup_committed']]);
 });

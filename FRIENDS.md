@@ -229,7 +229,7 @@ with the exact string `enabled`. Missing switches default to off.
 `RIIZING_FRIENDS_CLEANUP=enabled`. Keep the published production job, site
 pin and database access in place. Apply configuration changes through an
 approved release. Check that the API returns 503 and verify a cleanup commit
-independently. The schedule in `circle-cleanup.mjs` requests minute 17 of
+independently. The schedule in `circle-cleanup.mjs` requests minute 55 of
 each UTC hour. A failed gate silently skips cleanup, including manual preview
 runs. A successful invocation alone cannot prove that rows were removed.
 Database failures propagate to the scheduler. While paused, users cannot
@@ -259,7 +259,7 @@ before accepting real data. Agree on a maximum overdue age for deletion.
   commits. At 20 new expirations per hour a backlog of 100 takes about
   20 full sweeps to drain. At 25 or more per hour there is no spare capacity.
   Code order permits starvation even when the total is shrinking.
-- Sample before and after each scheduled window, for example at :15 and :30
+- Sample before and after each scheduled window, for example at :50 and :05
   UTC. Use an approved read-only monitor. Bind `$1` to current UTC epoch
   milliseconds. Keep only aggregate results and timing, never codes, keys,
   snapshots or message bodies.
@@ -274,7 +274,7 @@ FROM rl_people
 - Subtract the oldest due timestamp from sample time to measure age.
   A null minimum means no overdue identities. Track run duration, failed
   or skipped windows and committed row counts if available. The current
-  handler emits no dedicated commit metric. Arrange transaction-level
+  handler logs circle_cleanup_committed after a successful transaction. Check this
   evidence before release. Count changes alone include new expirations and
   user deletions. Check expired mail, pending invitations and replay rows
   separately against their respective cutoffs.
