@@ -1,12 +1,13 @@
 # RIIZING LAND · Park friends
 
-This local release candidate uses the last observed published source from
-chloeli214/gpt at commit `0e07e5f9e3b6a41e281b7799b3e26e4ec23af06b`.
-The Git object and its 18 source files were verified locally. No current
-Netlify deploy was inspected. The local build checks 1,850 base inputs.
-Publishing to mallang-hk can update multiple sites automatically. Keep this
-change in review until the database and release are approved. No deployment
-is required for local testing.
+RIIZING LAND publishes from riizing-production. Keep mallang-hk unchanged.
+The verified baseline was chloeli214/gpt at 0e07e5f9e3b6a41e281b7799b3e26e4ec23af06b.
+The release uses the original site address and on-device passes. The server stores
+Friends data separately. The initial production release applied all three migrations
+with enrollment disabled. Before activation, Netlify reported 11 successful hourly
+circle_cleanup_committed runs with HTTP 204 over 11 hours. This verifies transaction
+completion, without identifying users or indicating how many records expired.
+Continue checking for missed runs. The local build verifies 1,850 base inputs.
 
 ## Local walkthrough
 
@@ -152,7 +153,7 @@ The release remains on hold pending separate hosting review. The candidate
 matches the tested manifest for all 37 source, configuration and test files.
 The local database validation used synthetic data only.
 
-1. Confirm the target still uses the reviewed baseline before any release.
+1. Compare the target with the latest reviewed production revision.
    Isolate this site from other sites following mallang-hk. Runtime switches
    do not prevent automatic migration detection. Keep the branch untouched.
 2. Use the included package-lock.json with Node 22.22.0 and npm 10.9.4.
@@ -189,7 +190,7 @@ The local database validation used synthetic data only.
    scheduled transaction commits against approved test data. Only enable
    `RIIZING_FRIENDS=enabled` for normal use after verifying retention,
    preview isolation and shutdown. Neither switch bypasses the shared gate.
-   Hosted checks are outstanding. Keep the auto-publishing branch untouched.
+   Keep shared branches untouched. Repeat these checks when moving hosts or changing the database.
 
 ## Production isolation
 
