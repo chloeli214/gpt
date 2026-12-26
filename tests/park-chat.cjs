@@ -35,6 +35,7 @@ const server=spawn(process.execPath,['server.mjs','--local-friends'],{
  const go=v=>p.evaluate(x=>ML.go(x),v),click=(act,v)=>p.locator('[data-act="'+act+'"]'+(v!==undefined?'[data-v="'+v+'"]':'')).first().click();
  await p.goto(base);await login();await go('park');
  const result=await p.evaluate(async()=>{
+   const assignments=new Map();
    const M=ML,scenes=new Set(),pairs=new Set(),voices=[],played=[],log=[];
    const assert=(ok,msg)=>{if(!ok)throw Error(msg)};
    const buttons=()=>[...document.querySelectorAll('[data-act=chat-voice]')];
@@ -49,10 +50,12 @@ const server=spawn(process.execPath,['server.mjs','--local-friends'],{
      play(){played.push([this.src,this.playbackRate]);this.onended();return Promise.resolve()}
      pause(){}
    };
-   for(let i=0;i<36;i++){
+   for(let i=0;i<72;i++){
      const rows=buttons(),ids=rows.map(x=>x.dataset.v.split('|')[0]);
      assert(rows.length===3&&ids[0]===ids[2]&&ids[0]!==ids[1],'alternation');
      const texts=rows.map(x=>x.dataset.v.split('|')[1]);
+     if(i<36)assignments.set(texts[0],ids.join());
+     else assert(assignments.get(texts[0])===ids.join(),'speaker drift');
      scenes.add(texts[0]);pairs.add(ids.slice(0,2).sort().join());
      for(let j=0;j<3;j++){
        assert(rows[j].parentElement.querySelector('b').textContent===M.name(ids[j]),'label');
@@ -63,25 +66,24 @@ const server=spawn(process.execPath,['server.mjs','--local-friends'],{
      next()
    }
    const read=async i=>{const el=buttons()[i];el.click();for(let n=0;n<80;n++){if(document.querySelector('.chat-source').textContent)return;await tick()}throw Error('no source')};
-   await read(0);await read(1);assert(played.length===2&&played[0][1]!==played[1][1],'pack');
-   voices.push(voice('Korean'));
-   await read(0);await read(1);assert(log.length===1&&played.length===3,'one voice');
-   voices.push(voice('Korean enhanced'),voice('Korean premium'));
-   await read(0);await read(1);assert(log.length===3&&log[1][0]!==log[2][0]&&log[1][0]!=='Korean'&&log[2][0]!=='Korean','pair');
-   for(const f of M.friends)M.S.shelf.voice[f.id]='Korean';
-   await read(0);await read(1);assert(log[3][0]===log[4][0]&&log[3][2]!==log[4][2],'manual assignment');
+   for(const name of ['Korean','Korean enhanced','Korean premium']){
+     voices.push(voice(name));await read(0);await read(1);
+     assert(!played.length&&!log.length&&document.querySelector('[data-act=chat-local]'),'automatic substitute')
+   }
+   document.querySelector('[data-act=chat-local]').click();await tick();
+   assert(!played.length&&log.length===1,'explicit local reading');
    const saved=M.fishAudio;
    let release;
    M.fishAudio=()=>new Promise(ok=>{release=ok});
    buttons()[0].click();next();release(URL.createObjectURL(new Blob(['cancelled'])));await tick();
-   assert(played.length===3&&!document.querySelector('.chat-source').textContent,'late delivery');
+   assert(played.length===0&&!document.querySelector('.chat-source').textContent,'late delivery');
    M.fishAudio=async()=>URL.createObjectURL(new Blob(['saved']));
-   await read(0);assert(played[3][0].startsWith('blob:')&&played[3][1]===1&&document.querySelector('.chat-source').textContent.includes('Saved'),'saved priority');
+   await read(0);assert(played[0][0].startsWith('blob:')&&played[0][1]===1&&document.querySelector('.chat-source').textContent.includes('Saved'),'saved priority');
    M.fishAudio=saved;
    return [scenes.size,pairs.size]
  });
  assert.equal(result[0],36);assert.equal(result[1],15);
  assert.equal(posts,0);assert.deepEqual(errors,[]);
- console.log('36 chats, 15 pairs, 108 line labels, 0/1/3 voices, explicit preferences, stale response, saved priority and zero generation passed')
+ console.log('36 chats, 15 pairs, 108 line labels, stable cast over two cycles, optional local reading, stale response, saved priority and zero generation passed')
  }finally{await browser?.close();server.kill();fs.rmSync(sandbox,{recursive:true,force:true})}
 })().catch(e=>{console.error(e);process.exitCode=1});

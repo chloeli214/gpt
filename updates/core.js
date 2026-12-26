@@ -189,8 +189,7 @@
         const local=await M.speechSource(entry,reader,request.signal,preview,chat);
         if(serial!==speechSerial){if(local?.startsWith('blob:'))URL.revokeObjectURL(local);break}
         if(local){
-          const bundled=chat&&!local.startsWith('blob:');
-          if(chat)chat.status(bundled?'pack':'saved');
+          chat?.status?.('saved');
           const ok=await new Promise(resolve=>{
             const a=player=new Audio(local);
             const stalled=setTimeout(()=>{finish(false);a.pause()},Math.max(30000,entry.length*1100));
@@ -205,9 +204,7 @@
               // node on those devices, keeping native pitch-preserving rate control.
               a.volume=.5;
               if(a.volume!==.5){a.volume=1;voiceGain=M.sound.connectVoice(a)}
-              const split=bundled&&chat.shared&&speed===1;
-              a.preservesPitch=!split;
-              a.playbackRate=split?(chat.side?1.045:.955):speed;M.updateVoice();
+              a.preservesPitch=true;a.playbackRate=speed;M.updateVoice();
               a.onended=()=>finish(true);a.onerror=()=>finish(false);a.onpause=()=>finish(true);
               a.play().catch(()=>finish(false))
             }catch{finish(false)}
@@ -215,18 +212,17 @@
           if(local.startsWith('blob:'))URL.revokeObjectURL(local);
           if(ok||serial!==speechSerial)continue
         }
+        if(chat?.status){chat.status(local?'failed':'pending');break}
         if(preview&&!M.hasRecording(reader,entry)){
           if(local){const info=document.querySelector('#drawer .fish-status');if(info)info.textContent=M.T('Could not play this preview. Try again.','無法試聽，請重試。')}
           break
         }
         const synth=globalThis.speechSynthesis;
-        const voice=chat?.reader||M.pickVoice(reader);
-        if(chat)chat.status(voice?'device':'missing');
+        const voice=M.pickVoice(reader);
         if(!voice){M.toast(M.T('Korean audio is unavailable on this device. Open the transcript to read along.','此裝置無法播放韓語語音，可展開逐字稿閱讀。'));break}
         await new Promise(resolve=>{
           const u=utterance=new SpeechSynthesisUtterance(entry);
-          u.lang='ko-KR';u.voice=voice;u.rate=chat?speed:M.voiceRate(id,speed);
-          if(chat?.shared)u.pitch=chat.side?1.08:.92;
+          u.lang='ko-KR';u.voice=voice;u.rate=M.voiceRate(id,speed);
           M.updateVoice();
           const stalled=setTimeout(()=>{if(utterance===u){M.stopAudio();M.toast(M.T('Speech timed out. Try again.','語音逾時，請重試。'))}},Math.max(30000,entry.length*1100));
           u.onend=u.onerror=cancelLine=()=>{clearTimeout(stalled);if(utterance===u){utterance=cancelLine=null}resolve()};

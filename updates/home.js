@@ -141,31 +141,33 @@
 
   // Keep a shuffled cycle per learner. Map encounters cannot interrupt a line being read.
   const casts=['stone deer','bear duck','cat puppy','stone bear','duck cat','deer puppy','stone duck','bear cat','deer duck','stone puppy','deer cat','duck puppy','deer bear','stone cat','bear puppy'];
-  // Keep the four complete sets with their recorded speakers. Also use the
-  // matching characters for two partially recorded chats while the queue runs.
-  const recorded=new Map([
-    ['오늘 뭐 읽을 거야?','stone deer'],['우산 챙겼어?','bear duck'],
-    ['‘점메추’라고 톡이 왔어.','stone deer'],['공강 때 뭐 해?','stone deer']
-  ]);
-  const partial=new Map([['붕어빵은 팥이야, 슈크림이야?','cat puppy'],['설날에 떡국 먹었어?','stone bear']]);
-  const castFor=(index,fallback)=>recorded.get(M.parkChats[index]?.[3][0])||partial.get(M.parkChats[index]?.[3][0])||casts[fallback];
+  // Stable speakers for each script, shared with the pre-generation order.
+  const roles=[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 2, 14, 0, 1, 2, 3, 0, 5, 6, 7, 8, 9, 10, 11, 12, 0, 14, 13, 1, 2, 3, 4, 3];
+  const castFor=i=>casts[roles[i]];
+  const readyAt=[638, 638, 644, 647, 650, 653, 656, 659, 662, 665, 668, 671, 674, 639, 677, 680, 683, 686, 689, 638, 692, 695, 698, 701, 704, 707, 710, 713, 638, 716, 719, 722, 725, 728, 731, 641];
+  let progress=638,checked=0;
+  function refreshProgress(){
+    if(Date.now()-checked<120000||!navigator.onLine)return;
+    checked=Date.now();
+    fetch('/api/course-progress',{cache:'no-store',signal:AbortSignal.timeout(7000)})
+      .then(r=>r.ok?r.json():null).then(x=>{
+        if(x?.total===2528&&Number.isInteger(x.saved))progress=Math.max(progress,x.saved)
+      }).catch(()=>{})
+  }
   function chat(next=false){
     const r=state(),today=M.day(),chats=r.chats??=[];
     if(next||!chats.length||r.chatDay!==today){
-      const prior=castFor(chats.at(-1),r.cast||0);
-      if(chats.length){
-        r.cast=((r.cast||0)+1)%casts.length;
-        if(casts[r.cast]===prior)r.cast=(r.cast+1)%casts.length
-      }
+      const prior=castFor(chats.at(-1));
+      refreshProgress();
       const last=M.parkChats[chats.at(-1)];
       if(chats.length===M.parkChats.length){
         r.previous=chats.slice(-12);chats.length=0
       }
       const blocked=[...(r.previous||[]).slice(chats.length),...chats];
       const choices=M.shuffle(M.parkChats.map((_,i)=>i).filter(i=>!blocked.includes(i)));
-      const different=choices.filter(i=>castFor(i,r.cast||0)!==prior);
-      const changed=different.find(i=>recorded.has(M.parkChats[i][3][0]))??
-        different.find(i=>partial.has(M.parkChats[i][3][0]))??different[0];
+      const ready=choices.filter(i=>readyAt[i]<=progress);
+      const pool=ready.length?ready:choices;
+      const changed=pool.find(i=>castFor(i)!==prior)??pool[0];
       chats.push(last?(changed??choices[0]):0);
       r.chatDay=today
     }
@@ -174,7 +176,7 @@
   let reveal=false;
   function duo(next){
     const [first,stone,deer,...lines]=chat(next);
-    const [left,right]=castFor(state().chats.at(-1),state().cast||0).split(' ');
+    const [left,right]=castFor(state().chats.at(-1)).split(' ');
     const pair=[[left,stone],[right,deer]].map(([id,pose])=>
       btn('go','friend/'+id,art(id,pose,'',M.name(id)),'chat-friend')).join('');
     const translations=S.prefs.translations||reveal;
@@ -196,14 +198,20 @@
     M.save()
   }
   M.on('chat-voice',(value,el)=>{
-    const [id,...rest]=value.split('|'),ids=castFor(state().chats.at(-1),state().cast||0).split(' ');
+    const [id,...rest]=value.split('|'),text=rest.join('|');
     const label=el.closest('.meeting-copy').querySelector('.chat-source');
     const status=mode=>{
-      const text={saved:T('Saved character voice','已儲存的角色語音'),pack:T('Built-in reading','內置朗讀'),device:T('Device voice','裝置語音'),missing:T('Korean voice unavailable','韓語語音暫時無法使用')};
-      label.textContent=M.name(id)+' · '+text[mode]
+      const copy={saved:T('Saved character voice','已儲存的角色語音'),pending:T('Recording pending or offline','等待錄音或網絡連線'),failed:T('Playback failed. Tap to retry.','播放失敗，請再試。')};
+      label.textContent=M.name(id)+' · '+copy[mode];
+      if(mode==='pending'||mode==='failed')label.insertAdjacentHTML('beforeend',' '+btn('chat-local',value,T('Use local reading','使用本機朗讀'),'text-btn'))
     };
     label.textContent='';
-    M.speak(rest.join('|'),S.prefs.speed,id,false,{ids,side:ids.indexOf(id),status})
+    if(S.shelf.voice.deviceOnly){M.speak(text,S.prefs.speed,id);return}
+    M.speak(text,S.prefs.speed,id,false,{status})
+  });
+  M.on('chat-local',value=>{
+    const [id,...rest]=value.split('|');
+    M.speak(rest.join('|'),S.prefs.speed,id,false,{local:true})
   });
   M.on('show-chat-meaning',(_,el)=>{reveal=!reveal;refreshChat(false,el)});
   M.on('next-moment',(_,el)=>{M.stopAudio();refreshChat(true,el);M.warmVoices?.()});
