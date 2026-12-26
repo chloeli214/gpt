@@ -211,7 +211,7 @@
           if(local.startsWith('blob:'))URL.revokeObjectURL(local);
           if(ok||serial!==speechSerial)continue
         }
-        if(preview){
+        if(preview&&!M.hasRecording(reader,entry)){
           if(local){const info=document.querySelector('#drawer .fish-status');if(info)info.textContent=M.T('Could not play this preview. Try again.','無法試聽，請重試。')}
           break
         }

@@ -20,9 +20,9 @@ const server=spawn(process.execPath,['server.mjs','--local-friends'],{
    const errors=[];
  const c=await browser.newContext({viewport:{width:375,height:820},locale:'en-GB',serviceWorkers:'block',isMobile:true,hasTouch:true});
  // Run from project root with CLIPS pointing at 1.mp3 ... N.mp3 in manifest order.
- const list=require('../saved-voices.json'),hash=b=>require('node:crypto').createHash('sha256').update(b).digest('hex');
- const files=new Map(list.map(([role,t],i)=>['/api/recordings/'+role+'/'+hash(t),path.resolve(process.env.CLIPS,(i+1)+'.mp3')]));
- assert.equal(files.size,list.length);
+ const plan=require('../saved-voices.json'),start=Number(process.env.START||1),list=plan.slice(start-1,Number(process.env.END||plan.length)),hash=b=>require('node:crypto').createHash('sha256').update(b).digest('hex');
+ const files=new Map(list.map(([role,t],i)=>['/api/recordings/'+role+'/'+hash(t),path.resolve(process.env.CLIPS,(i+start)+'.mp3')]));
+ assert.ok(list.length);assert.equal(files.size,list.length);
  let posts=0,gets=0,miss=false;
  await c.route('**/*',r=>{
    const u=new URL(r.request().url());
@@ -41,6 +41,21 @@ const server=spawn(process.execPath,['server.mjs','--local-friends'],{
   if(await p.locator('.setup-bar').count())await p.click('.setup-bar [data-v=park]')
  };
  await p.goto(base);await login();await p.evaluate(()=>ML.go('sync'));
+ // A miss must never be cached. Make the same clip available without reloading the page.
+ assert.ok(await p.evaluate(items=>items.every(([id,t])=>ML.hasRecording(id,t)),plan));
+ miss=true;
+ assert.equal(await p.evaluate(async([id,t])=>{
+   const pick=ML.pickVoice,speak=speechSynthesis.speak;
+   let heard='';
+   ML.pickVoice=()=>({});
+   Object.defineProperty(window,'SpeechSynthesisUtterance',{configurable:true,value:class{constructor(text){this.text=text}}});
+   speechSynthesis.speak=u=>{heard=u.text;u.onend()};
+   await ML.speak(t,1,id);
+   ML.pickVoice=pick;speechSynthesis.speak=speak;
+   return heard
+ },list[0]),list[0][1]);
+ assert.equal(gets,1);assert.equal(posts,0);miss=false;gets=0;
+ console.log('queued routes',plan.length,'local speech on miss, retry in same tab');
  const check=async(cold)=>p.evaluate(async({list,cold})=>{
    const ctx=new AudioContext(),results=[],blobs=new Map(),create=URL.createObjectURL;
    URL.createObjectURL=b=>{const url=create.call(URL,b);blobs.set(url,b);return url};

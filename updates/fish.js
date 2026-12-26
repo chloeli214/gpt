@@ -132,7 +132,7 @@
  });
  let warmTimer,previousView='';
  const visited=new Set();
- // A verified character + line must never fall through to generation, even on a miss.
+ // A queued character + line must never fall through to generation, even on a miss.
  const prepared=new Set(/*saved-pairs*/[]),pending=new Map();
  M.hasRecording=(id,text)=>prepared.has(id+'|'+text);
  function recording(id,text,key,cache){
@@ -190,7 +190,7 @@
      blob=await recording(id,text,url,cache);
      if(signal.aborted)return;
      if(!blob){
-       status(T('Saved voice unavailable. Try again.','已儲存的語音暫時無法播放，請重試。'));
+       status(T('Recording unavailable. Trying local audio.','錄音暫時無法播放，正在嘗試本機語音。'));
        return
      }
    }

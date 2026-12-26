@@ -1,3 +1,6 @@
+import {createHash} from 'node:crypto';
+import pairs from '../../saved-voices.json' with {type:'json'};
+const queued=new Set(pairs.map(([id,text])=>id+'|'+text));
 export const config={path:'/api/*'};
 const backend='https://mallang-land-korean-park.lichloe214.chatgpt.site';
 const noStore={'cache-control':'no-store'};
@@ -19,6 +22,13 @@ export default async function handler(req){
    if(!status){
      const raw=await req.text();if(raw.length>11000)return json({error:'size'},413);
      const {language,question,context,level,group,friend,history,role,text}=JSON.parse(raw);
+     // Older tabs still POST on a cache miss. Never forward a queued pair to synthesis.
+     if(pathname==='/api/fish'&&typeof role==='string'&&typeof text==='string'&&/^[a-z]+$/.test(role)&&queued.has(role+'|'+text.trim())){
+       const hash=createHash('sha256').update(text.trim()).digest('hex');
+       const clip=await fetch(backend+'/api/recordings/'+role+'/'+hash,{redirect:'error',signal:AbortSignal.timeout(7000)});
+       if(clip.status!==200||!clip.headers.get('content-type')?.startsWith('audio/mpeg'))return json({error:'pending'},404);
+       return new Response(clip.body,{headers:{...noStore,'content-type':'audio/mpeg'}})
+     }
      body=JSON.stringify(pathname==='/api/mascot'?{task:'question',language,question,context,level,group,friend,history}:pathname==='/api/fish'?{role,text}:{})
    }
    const reply=await fetch(backend+pathname,{method:req.method,headers:{'Content-Type':'application/json',Origin:backend},body,redirect:'error',signal:AbortSignal.timeout(31000)});

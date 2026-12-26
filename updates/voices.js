@@ -58,7 +58,7 @@
    const role=id||config.general,clip=globalThis.ML_AUDIO?.[text];
    if((preview||config.fish)&&Object.hasOwn(MALLANG_FISH,id)){
      const src=await M.fishAudio(text,id,signal,preview);
-     if(src||preview||signal.aborted)return src
+     if(src||(preview&&!M.hasRecording(id,text))||signal.aborted)return src
    }else if(config.engine==='cloud'&&navigator.onLine&&can(role)){
      try{
        const res=await fetch('./api/voice',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({role,text}),signal:AbortSignal.any([signal,AbortSignal.timeout(22000)])});
