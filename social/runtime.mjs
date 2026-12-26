@@ -1,3 +1,4 @@
+import {progress,pruneProgress} from './sync.mjs';
 import {postgres} from './postgres.mjs';
 import {friends,cleanup} from './service.mjs';
 
@@ -34,7 +35,14 @@ export function createHandlers(env,open=connect){
       try{return await friends(req,origin,await transaction())}
       catch{return unavailable()}
     },
+    async progress(req,context){
+      if(!published(context,env)||env.RIIZING_SYNC!=='enabled')return new Response(null,{status:503});
+      try{return await progress(req,origin,await transaction())}catch{return new Response(null,{status:503})}
+    },
     async sweep(_req,context){
+      if(published(context,env)&&env.RIIZING_SYNC==='enabled'){
+        try{await pruneProgress(await transaction())}catch{console.error('sync_cleanup_failed')}
+      }
       if(!published(context,env)||env.RIIZING_FRIENDS_CLEANUP!=='enabled')return;
       await cleanup(await transaction());
       console.info("circle_cleanup_committed");

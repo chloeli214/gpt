@@ -17,3 +17,7 @@
 [functions."circle-cleanup"]
   node_bundler = "esbuild"
   external_node_modules = ["pg"]
+
+[functions."study-sync"]
+  node_bundler = "esbuild"
+  external_node_modules = ["pg"]

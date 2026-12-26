@@ -100,3 +100,8 @@ await change('app/main.js',"['lesson','cards','dictionary'","['briize','lesson',
 await change('app/interior.js','styles:structuredClone(S.plus.styles),placed','sizes:{...S.pocket.sizes},styles:structuredClone(S.plus.styles),placed');
 await change('app/interior.js',"S.world.wall=l?.wall", "S.pocket.sizes=M.cleanSizes(l?.sizes);S.world.wall=l?.wall");
 await change('app/pocket.js',"const offerHidden=()=>M.current==='welcome';","const offerHidden=()=>M.current==='welcome'||(!open&&['phone','drive'].includes(M.current));");
+
+await change('app/accounts.js','M.local={circleKey,',(await readFile('social/link.inc','utf8'))+'   M.local={syncLink,circleKey,');
+await change('app/accounts.js','rev++;recovered=false','rev++;recovered=false;M.queueStudySync?.()');
+await change('app/main.js','S.last=M.current;M.render();',(await readFile('updates/sync.js','utf8'))+'\n S.last=M.current;M.render();');
+await change('precache.js','hk9-phone-','hk10-sync-');

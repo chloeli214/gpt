@@ -47,14 +47,15 @@ createServer(async(req,res)=>{
     res.setHeader('Content-Security-Policy',"connect-src 'self'; frame-ancestors 'none'; form-action 'self'; base-uri 'self'");
   }
   if(path==='/healthz')return send(res,200,{ready:true});
-  if(localFriends&&path==='/friends-api'){
+  if(localFriends&&['/friends-api','/study-sync'].includes(path)){
     if(req.method!=='POST')return send(res,405,{});
     let body='';
     for await(const chunk of req){
       body+=chunk;
-      if(body.length>6000)return send(res,413,{});
+      if(body.length>(path==='/study-sync'?802000:6000))return send(res,413,{});
     }
-    const response=await social.friends(new Request(origin+path,{method:'POST',headers:req.headers,body}),origin,database.transaction);
+    const endpoint=path==='/study-sync'?(await import('./social/sync.mjs')).progress:social.friends;
+    const response=await endpoint(new Request(origin+path,{method:'POST',headers:req.headers,body}),origin,database.transaction);
     res.writeHead(response.status,Object.fromEntries(response.headers));
     return res.end(await response.text());
   }
