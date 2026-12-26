@@ -42,6 +42,7 @@ try{
   await rows("INSERT INTO rl_mail VALUES($1,$2,'2026-12-24','challenge',2,1)",L,R);
   await migration('20261226000200_circle_access');
   await migration('20261226000300_circle_nonce_limit');
+  await migration('20261226000400_circle_notes');
   const db={transaction:postgres(pool)};
   const {actor,send,now,tick}=fixture(db);
   assert.deepEqual(await rows('SELECT streak,valid_until FROM rl_people WHERE code=$1',L),[{streak:19,valid_until:null}]);

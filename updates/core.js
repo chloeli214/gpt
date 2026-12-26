@@ -62,6 +62,7 @@
     s.ledger=M.readLedger(raw,s.coins,dateOK);
     // On-device activities use bounded values. A portable backup resumes from saved learning results.
     s.last=text(raw.last,100)||'park';
+    s.pocket=M.cleanPocket(raw.pocket);
     return s;
   }
   let raw=M.local?.raw;

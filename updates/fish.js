@@ -22,7 +22,7 @@
    // Only shipped scripts are eligible for the device cache. Tutor replies stay transient.
    known??=new Set([...M.friends.flatMap(f=>f.lines.map(l=>l.ko)),...M.C.letters.map(l=>l.body.ko),
      ...M.parkChats.flatMap(c=>c.slice(3).map(row=>row[0])),...M.parkVoiceLines,...M.mailVoiceLines]);
-   return M.courseLine(text)||known.has(text)
+   return M.courseLine(text)||known.has(text)||M.phoneRecordings?.has(text)
  }
  const errorText=k=>({
    signin:T('Reopen the park from its official link.','請使用樂園官方連結重新開啟。'),

@@ -13,6 +13,8 @@ export function store(path=':memory:'){
       migration('20261226000200_circle_access');
     if(!db.prepare("SELECT name FROM sqlite_master WHERE name='rl_nonce_limits'").get())
       migration('20261226000300_circle_nonce_limit');
+    if(!db.prepare("SELECT name FROM sqlite_master WHERE name='rl_notes'").get())
+      migration('20261226000400_circle_notes');
     db.exec('COMMIT');
   }catch(e){db.close();throw e}
   let previous=Promise.resolve();

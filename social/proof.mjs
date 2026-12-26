@@ -123,7 +123,8 @@ export async function rotate(q,self,next,now){
 export async function deleteChildren(q,lock,links,mail){
   for(const [table,key,[where,...args]] of [
     ['rl_links','sender,recipient',links],
-    ['rl_mail','sender,recipient,day,kind',mail]
+    ['rl_mail','sender,recipient,day,kind',mail],
+    ['rl_notes','sender,recipient,day,kind',mail]
   ]){
     const predicate=lock
       ? `(${key}) IN (SELECT ${key} FROM ${table} WHERE ${where} ORDER BY ${key}${lock})`

@@ -48,13 +48,13 @@
   const piece=([id,pos])=>{
     const f=lot[id];
     if(!f||!pos.show)return '';
-    const slide=`left:${pos.x}%;top:${pos.y}%;width:${f.width}%;z-index:${chosen===id?130:stack(id,pos.y)};${M.styleText(id)}`;
+    const slide=`left:${pos.x}%;top:${pos.y}%;width:${f.width*(S.pocket.sizes[id]||100)/100}%;z-index:${chosen===id?130:stack(id,pos.y)};${M.styleText(id)}`;
     const card=pos.photo||M.bond(f.friend)?.album[0];
-    return `<button type="button" aria-label="${h(L(f))}" class="room-piece ${chosen===id?'chosen':''} ${f.friend?'frame-piece':''}" data-piece="${id}" ${editing?'':'disabled'} style="${slide}">${f.friend?M.collectionCard(f.friend,card):tile(id)}</button>`
+    return `<button type="button" aria-label="${h(L(f))}" class="room-piece ${chosen===id?'chosen':''} ${f.friend?'frame-piece':''}" data-piece="${id}" ${editing?'':/bed|lamp|light|desk|window|shoji/.test(id)?'data-act="rl-use" data-v="'+id+'"':'disabled'} style="${slide}">${id==='window'&&S.pocket.window?'<img draggable="false" alt="" src="./assets/town/'+['','garden','cafe','castle'][S.pocket.window]+'.svg">':f.friend?M.collectionCard(f.friend,card):tile(id)}</button>`
   };
   function room(){
     const f=S.profile.friend;
-    return `<section class="room-cover"><div class="dollhouse ${editing?'editing':''}" aria-label="${T('Cottage interior','小屋內部')}">
+    return `<section class="room-cover"><div class="dollhouse rl-room-${S.pocket.room} rl-view-${S.pocket.window} ${S.pocket.lamp?"rl-lit":""} ${editing?'editing':''}" aria-label="${T('Cottage interior','小屋內部')}">
       <div class="room-wall wallpaper paper-${S.world.wall}"></div><div class="wood-floor"></div><div class="skirting"></div><div class="ceiling-trim"></div><div class="sunbeam"></div>
       ${Object.entries(placed()).map(piece).join('')}
       ${residents().map((id,i,list)=>{
@@ -62,13 +62,13 @@
         return `<button class="room-friend ${n>1?'hk-resident':''}" style="${n>1?`left:${50+(i-(n-1)/2)*step}%;width:${Math.min(16,72/n)}%;top:${i%2?92:82}%;animation-delay:-${i*3}s;${editing||!(M.moving?.()??S.prefs.motion)?'animation:none':''}`:''}" data-act="go" data-v="friend/${id}" aria-label="${h(M.name(id))}">${art(id,M.getPose(id,editing?'idle':'walk'))}</button>`
       }).join('')}
     </div><div class="room-toolbar"><div class="room-label">${icon(editing?'pin':'heart')} <b>${editing?chosen?L(lot[chosen]):T('Select an item','選擇一件家具'):residents().map(id=>h(M.name(id))).join(' · ')}</b></div>
-    ${editing&&chosen?`<div class="room-edit-tools">${M.styleTools(chosen)}${btn('room-hide',chosen,T('Put away','收起'),'text-btn')}${btn('room-reset',chosen,T('Reset position','重設位置'),'text-btn')}</div>`:''}
+    ${editing&&chosen?`<div class="room-edit-tools">${M.styleTools(chosen)}${btn('rl-resize',chosen,T('Size','大小')+' '+(S.pocket.sizes[chosen]||100)+'%','text-btn')}${btn('room-hide',chosen,T('Put away','收起'),'text-btn')}${btn('room-reset',chosen,T('Reset position','重設位置'),'text-btn')}</div>`:''}
     ${btn('edit-room','',editing?T('Done','完成'):T('Decorate','佈置'),'btn '+(editing?'primary':'outline'),editing?'check':'home')}</div>
     <div class="actions room-sets">${btn("layouts","",T("Room layouts","房間配置"),"btn outline","home")}${btn("go","album",T("Photo album","相簿"),"btn outline","camera")}</div>${editing?`<p class="editor-hint">${T('Drag a piece or select it and tap a spot. Use arrow keys for fine adjustments. Changes save automatically.','拖動家具，或選取後輕觸位置。方向鍵可微調。更動自動儲存。')}</p>`:''}</section>`
   }
   function move(el,x,y){
     const scene=el.parentElement,rect=scene.getBoundingClientRect(),id=el.dataset.piece;
-    const half=lot[id].width/2;
+    const half=lot[id].width*(S.pocket.sizes[id]||100)/200;
     const minY=el.offsetHeight/rect.height*100;
     const position=placed()[id];
     position.x=Math.min(Math.floor(100-half),Math.max(Math.ceil(half),Math.round(x)));
@@ -128,7 +128,7 @@
   M.on('profile-edit',()=>{document.querySelector('form[data-form=profile]')?.scrollIntoView({block:'start'})});
   M.route('cottage',()=>`<main class="shell cottage-page" id="main">${M.backbar()}<div class="life-title"><div>${M.pageHead(T('My Cottage','我的小屋'),T('A little room for you and ','你和夥伴的小天地 · ')+residents().map(id=>h(M.name(id))).join(' · '),'home','mint')}</div>
     <div class="actions">${btn('go','circle',T('Park friends','樂園好友'),'btn primary','heart')}${btn('profile-edit','',T('Edit profile','編輯個人檔案'),'btn outline','settings')}${btn('go','shop',T('Shop','商店')+' · '+S.coins,'btn outline','coin')}</div></div>
-    <div class="cottage-grid">${room()}<aside class="panel furnishing-box"><h2>${T('My collection','我的收藏')}</h2>
+    ${M.roomMenu()}<div class="cottage-grid">${room()}<aside class="panel furnishing-box"><h2>${T('My collection','我的收藏')}</h2>
     <div class="segmented topics">${[['furniture','Furniture','家具'],['wall','Walls','牆紙'],['wardrobe','Changing room','更衣室']].map(([k,en,zh])=>`<button data-act="room-tab" data-v="${k}" aria-pressed="${tab===k}">${T(en,zh)}</button>`).join('')}</div>
     ${inventory()}<div class="actions">${M.eventButton()}${btn('go','friend/'+S.profile.friend,T('Visit friend','和夥伴玩'),'text-btn','heart')}</div></aside></div>
     <section class="profile-section">${M.profileEditor()}</section></main>`);
@@ -164,4 +164,53 @@
     M.sound.cue('surprise');M.render();
     M.drawer(L(select),`<div class="sticker-prize">${M.sticker(select.id)}</div><div class="actions center">${btn('go','passport',T('View stickers','查看貼紙'),'btn primary','passport')}</div>`)
   })
+})();
+
+(()=>{
+ 'use strict';
+ const M=ML,{T,S,btn,h,art}=M,p=S.pocket??=M.cleanPocket(),w=S.world;
+ const rooms=()=>[T('Bedroom','睡房'),T('Study','書房'),T('Garden','花園')];
+ M.roomMenu=()=>'<div class="rl-rooms"><div class="actions">'+rooms().map((label,i)=>btn('rl-room',i,label,p.room===i?'btn primary':'btn outline')).join('')+
+   btn('rl-cycle','window',T('Window view','窗景'),'btn outline')+btn('rl-snap','',T('Save picture','儲存圖片'),'btn outline')+'</div></div>';
+ M.on('rl-room',v=>{
+  const i=Number(v);if(!rooms()[i]||i===p.room)return;
+  p.rooms[p.room]={wall:w.wall,placed:Object.fromEntries(Object.entries(w.placed).map(([k,{x,y,show}])=>[k,{x,y,show}])),styles:structuredClone(S.plus.styles),sizes:{...p.sizes}};
+  p.room=i;const r=p.rooms[i];w.wall=r?.wall||['cream','sky','mint'][i];
+  p.sizes={...r?.sizes};S.plus.styles=structuredClone(r?.styles||{});
+  for(const [k,pos] of Object.entries(w.placed)){
+   const f=M.furnishings[k],a=r?.placed[k];
+   Object.assign(pos,{x:a?.x??f.x,y:a?.y??f.y,show:a?!!a.show:!r&&!f.price&&!f.friend&&(i===2?['rug','plant'].includes(k):i===1?k!=='bed':true)})
+  }
+  M.exitRoom();M.render()
+ });
+ M.on('rl-resize',id=>{
+  const b=document.querySelector('.room-piece.chosen');if(!b||b.dataset.piece!==id)return;
+  p.sizes[id]=({75:100,100:125,125:75})[p.sizes[id]||100];M.render();
+  const el=document.querySelector('.room-piece.chosen'),box=el.closest('.dollhouse');
+  const half=50*el.offsetWidth/box.offsetWidth,pt=w.placed[id];
+  pt.x=Math.min(Math.floor(100-half),Math.max(Math.ceil(half),Math.round(pt.x)));pt.y=Math.min(100,Math.max(Math.round(pt.y),Math.ceil(100*el.offsetHeight/box.offsetHeight)));M.render()
+ });
+ M.on('rl-use',id=>{
+  if(/bed/.test(id))M.actions.nap();
+  else if(/lamp|light/.test(id))M.actions['rl-cycle']('lamp');
+  else if(/desk/.test(id))M.go('briize');
+  else if(/window|shoji/.test(id))M.actions['rl-cycle']('window')
+ });
+ M.on('rl-snap',async()=>{
+  const room=document.querySelector('.cottage-page .dollhouse');if(!room)return;
+  const r=room.getBoundingClientRect(),canvas=document.createElement('canvas'),c=canvas.getContext('2d');
+  canvas.width=1280;canvas.height=Math.round(1280*r.height/r.width);c.scale(1280/r.width,1280/r.width);
+  const garden=p.room===2;
+  c.fillStyle=garden?'#bee6fb':({rose:'#ffdae6',cream:'#fff0d2',mint:'#cbf4de',sky:'#d8edfb'})[w.wall];c.fillRect(0,0,r.width,r.height);
+  c.fillStyle=garden?'#b4dc94':'#eebc95';c.fillRect(0,r.height*.54,r.width,r.height);
+  try{
+   const pieces=[...room.querySelectorAll('.room-piece,.room-friend')].sort((a,b)=>(+a.style.zIndex||95)-(+b.style.zIndex||95));
+   for(const piece of pieces){
+     const img=piece.querySelector('img');if(!img)continue;
+     await img.decode();const b=img.getBoundingClientRect();c.save();c.filter=getComputedStyle(img).filter;
+     c.drawImage(img,b.x-r.x,b.y-r.y,b.width,b.height);c.restore()
+   }
+   M.showPrint(canvas)
+  }catch{M.toast(T('Wait for the furniture to load and try again.','請等待家具載入後重試。'))}
+ });
 })();

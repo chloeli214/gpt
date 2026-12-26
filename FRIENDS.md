@@ -309,3 +309,45 @@ Official references include Netlify's [Functions API](https://docs.netlify.com/b
 [Scheduled Functions](https://docs.netlify.com/build/functions/scheduled-functions/),
 [database branching](https://docs.netlify.com/build/data-and-storage/netlify-database/)
 and [database drivers](https://docs.netlify.com/build/data-and-storage/netlify-database/tooling/).
+
+## Pocket phone and social activities
+
+The fourth migration adds rl_notes. Every row holds only two codes, a Hong Kong
+calendar date, an allowed kind and a small choice number. The existing signed
+authorization, block, friendship instance, revision and daily 80-message limit
+also cover notes. Guestbook entries require a shared cottage. Duels are
+asynchronous and reveal choices to the other player only after both answer.
+Check-ins are voluntary and do not certify skill or award coins. Weekly bond
+counts distinct interaction days. Together counts consecutive mutual check-ins
+in the seven-day window. Removing or blocking clears the choices immediately.
+The daily send-limit markers expire at midnight. Notes use the same rolling
+seven-day retention and account deletion as stickers. Include rl_notes in
+retention monitoring. Keep this cleanup-capable backend when rolling back a UI.
+
+Phone settings, rooms, birthdays, photos and practice replies stay on the
+device. Bestie photos use selected game art, with no profile data on the PNG.
+The app does not publish a photo to a friend. Both players explicitly choose
+a character before a shared composition becomes available.
+
+### Encrypted files
+
+Choose My phone → Backup. Leave the file picker empty, enter the same long
+unique phrase twice and prepare the encrypted copy. On iPhone use Share →
+Save to Files → iCloud Drive, or download and move the file to a cloud folder.
+Confirm it exists there. Keep the phrase separately. Forgotten phrases cannot
+be recovered. Never send your file or phrase to other players.
+
+To restore, create or open a local pass, choose the file and enter its phrase.
+Check the displayed profile, count and balance before approving replacement.
+This replaces the local learning record and keeps an undo snapshot. There is
+no record merging or transfer of Friends credentials. Export unsynced edits
+first. The app does not store files on the park server. Cloud replication
+depends on the user’s drive provider. On supported desktop browsers, select
+a synced directory for optional new encrypted copies every ten minutes after
+changes while this page remains open. Older files remain until manually removed.
+A local success message does not confirm that the provider completed upload.
+
+The new screens ship inside the existing core and main script paths. Rebuild
+with node build.mjs --local before running tests/phone.cjs, tests/phone-offline.cjs
+or tests/circle-browser.cjs with Playwright. These tests use isolated profiles
+and synthetic data. The folder test uses an in-memory picker.

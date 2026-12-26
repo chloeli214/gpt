@@ -88,6 +88,16 @@ const server=spawn(process.execPath,['server.mjs','--local-friends'],{
    assert.ok((await b.locator('.circle-quiz').textContent()).includes('Correct! '+correct[word]));
    assert.equal(await b.locator('[data-act=circle-answer]').count(),0);
    console.log('decline, accept, sharing, visit, sticker and Korean challenge');
+   const note=async(p,kind,n)=>{
+     const item=p.locator('[data-act=circle-note][data-v*="|'+kind+'|"]').nth(n);
+     await item.evaluate(el=>{el.closest('details').open=true});await item.click();await ready(p)
+   };
+   await note(a,'gift',1);await note(a,'card',2);await note(a,'pose',2);await note(a,'words',1);
+   await refresh(b);await note(b,'words',2);await note(b,'pose',4);
+   await b.click('[data-act=rl-pair]');await b.click('[data-act=rl-frame]');await b.click('[data-act=rl-print]');
+   await b.waitForSelector('a[download$=".png"]');await b.keyboard.press('Escape');
+   assert((await b.locator('.rl-social').textContent()).includes('🍪'));
+   console.log('two-way friend notes, paired photo print, duel');
    const localPub=()=>a.evaluate(async()=>{
      await ML.local.flush();
      const {state}=await ML.local.circleKey();

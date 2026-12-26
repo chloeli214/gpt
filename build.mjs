@@ -84,3 +84,19 @@ await change('index.html','<script type="text/plain" data-module="./app/main.js"
   '<script type="text/plain" data-module="./app/circle.js"></script>\n<script type="text/plain" data-module="./app/main.js">');
 await change('precache.js','"hk6-','"hk8-circle-');
 await change('precache.js','self.PARK_FILES = [','self.PARK_FILES = [\n  "./app/circle.js",');
+
+// Keep the local passport format and service worker manifest compatible.
+// Keep the same script paths for visitors with an older sign-in screen open.
+for(const [target,modules] of [['core',['drive']],['main',['phone','briize']]]){
+  const file='public/app/'+target+'.js';
+  const sources=await Promise.all([...modules,target].map(id=>readFile('public/app/'+id+'.js','utf8')));
+  await writeFile(file,sources.join('\n;\n'));
+}
+await change('precache.js','hk8-circle-','hk9-phone-');
+await change('app/park.js','${map()}','${M.phoneBar()}${map()}');
+await change('app/main.js','M.refreshGreeting();','M.phonePhase();M.refreshGreeting();');
+await change('app/main.js','M.afterLife?.(route,arg);','M.afterPhone(route);M.afterLife?.(route,arg);');
+await change('app/main.js',"['lesson','cards','dictionary'","['briize','lesson','cards','dictionary'");
+await change('app/interior.js','styles:structuredClone(S.plus.styles),placed','sizes:{...S.pocket.sizes},styles:structuredClone(S.plus.styles),placed');
+await change('app/interior.js',"S.world.wall=l?.wall", "S.pocket.sizes=M.cleanSizes(l?.sizes);S.world.wall=l?.wall");
+await change('app/pocket.js',"const offerHidden=()=>M.current==='welcome';","const offerHidden=()=>M.current==='welcome'||(!open&&['phone','drive'].includes(M.current));");

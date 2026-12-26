@@ -58,6 +58,13 @@
     if(!r.ok)throw {status:r.status};
     return await r.json()
   }
+  M.inboxCount=async()=>{
+    const vault=await M.local.circleKey(),s=vault.state;
+    if(!s?.me||s.pending||s.joining||s.leaving)return null;
+    const x=await signed(s.key,{action:'list'});
+    if(!await vault.current()||x.me!==s.me)return null;
+    return [x.incoming.length,x.friends.reduce((a,f)=>a+(f.challenge?.answer===null?1:0)+(f.notes||[]).filter(n=>!n.mine&&n.day===x.day).length+f.stickers.filter(n=>n.day===x.day).length,0)]
+  };
   function changed(){
     reset();loaded=true;error=412;
     if(M.current==='circle')M.render()
@@ -243,6 +250,60 @@
       (answer===null?actions(q.slice(1,4).map((a,i)=>control('answer',f.code+'/'+i,T(...a))).join('')):
       (answer===q[4]?T('Correct! ','答對了！'):T('Answer · ','正確答案 · '))+T(...q[1+q[4]]))+'</div>'
   }
+  // Only integer choices leave the device. The friend code is never printed on a photo.
+  const gifts=['🍓','🍪','🍰','🌷','🎀','🧸'];
+  const lines=[
+    ['오늘도 파이팅!','You’ve got this today!','今天也要加油！'],
+    ['우리 같이 공부하자!','Let’s study together!','我們一起學習吧！'],
+    ['다음에 또 놀러 올게!','I’ll visit again!','下次再來玩！'],
+    ['여기 진짜 아늑하다!','It’s so cosy here!','這裡真溫馨！'],
+    ['초대해 줘서 고마워!','Thanks for inviting me!','謝謝你邀請我！'],
+    ['인테리어 너무 예쁘다!','Love the decor!','佈置真好看！'],
+    ['오늘 하루 어땠어?','How was your day?','今天過得怎麼樣？'],
+    ['천천히 해도 괜찮아.','It’s okay to take your time.','慢慢來也沒關係。'],
+    ['좋은 꿈 꿔!','Sweet dreams!','祝你好夢！'],
+    ['콘서트 같이 가자!','Let’s go to a concert!','一起去演唱會吧！'],
+    ['생일 축하해!','Happy birthday!','生日快樂！'],
+    ['덕분에 힘이 났어!','You cheered me up!','多虧你，我有精神了！']
+  ];
+  const textLine=i=>gifts[i%6]+' '+lines[i][0]+' · '+T(lines[i][1],lines[i][2]);
+  const noteBtn=(peer,kind,i,label)=>control('note',peer+'|'+kind+'|'+i,label);
+  M.on('circle-note',value=>{
+    const [peer,kind,i]=value.split('|');
+    call('note',{peer,kind,item:Number(i)})
+  });
+  const options=(f,kind,title,labels)=>f.sent.includes(kind)?'<p>✓ '+title+'</p>':
+    '<details><summary>'+title+'</summary>'+actions(labels.map((x,i)=>noteBtn(f.code,kind,i,x)).join(''))+'</details>';
+  function extras(f){
+    const notes=f.notes||[],theirs=notes.filter(n=>!n.mine),day=view.day;
+    const active=new Set(notes.map(n=>n.day)),level=1+Math.floor(active.size/2);
+    const shared=new Set(theirs.filter(n=>n.kind==='together'&&notes.some(x=>x.mine&&x.kind===n.kind&&x.day===n.day)).map(n=>n.day));
+    let streak=0;
+    for(let i=shared.has(day)?0:1;i<=7;i++){
+      if(!shared.has(new Date(Date.parse(day)-i*86400000).toISOString().slice(0,10)))break;
+      streak++
+    }
+    const post=theirs.filter(n=>['gift','guest','card'].includes(n.kind)).map(n=>
+      '<div class="rl-letter"><small>'+n.day+' · '+(n.kind==='gift'?T('Gift','禮物'):n.kind==='guest'?T('Guestbook','留言簿'):T('Postcard','明信片'))+
+      '</small><br>'+(n.kind==='gift'?gifts[n.item]:textLine(n.item))+'</div>').join('');
+    const duel=kind=>{
+      const ix=(Math.floor(Date.parse(day)/86400000)+(kind==='ear'?3:0))%questions.length;
+      const q=questions[ix],mine=notes.find(n=>n.kind===kind&&n.mine),other=theirs.find(n=>n.kind===kind);
+      return '<details><summary>'+(kind==='ear'?T('Listening duel','聽力對戰'):T('Word duel','單字對戰'))+'</summary>'+
+        (kind==='ear'?btn('speak',q[0],T('Listen','聆聽'),'btn outline','speaker'):M.h(q[0]))+
+        (mine?'<p>'+T('You','你')+' '+(mine.item===q[4]?'✓':'✗')+' · '+(other?T('Friend','好友')+' '+(other.item===q[4]?'✓':'✗'):T('Waiting for friend','等待好友'))+' · '+q[0]+' = '+T(...q[q[4]+1])+'</p>':
+        actions(q.slice(1,4).map((x,i)=>noteBtn(f.code,kind,i,T(...x))).join('')))+'</details>'
+    };
+    const pose=theirs.find(n=>n.kind==='pose'),mine=notes.find(n=>n.kind==='pose'&&n.mine);
+    const studying=S.history.some(x=>x.day===M.day()&&x.xp>0);
+    return '<div class="rl-social"><p>♡ '+T('Weekly bond','近七天友誼')+' Lv. '+level+' · '+T('Together','一起學習')+' '+streak+'/7</p><small>'+T('Both check in after earning XP. Daily duels reveal your result to each other.','雙方獲得經驗值後各自打卡。每日對戰會互相顯示結果。')+'</small>'+
+      (post?'<details><summary>💌 '+T('My mail','我的信箱')+' ('+theirs.filter(n=>['gift','guest','card'].includes(n.kind)).length+')</summary>'+post+'</details>':'')+
+      options(f,'gift',T('Send a gift','送禮物'),gifts)+options(f,'card',T('Send a postcard','寄明信片'),lines.map((_,i)=>textLine(i)))+
+      (f.sent.includes('together')?T('Study check-in shared ✓','已分享學習打卡 ✓'):studying?noteBtn(f.code,'together',0,T('Share today’s study check-in','分享今天的學習打卡')):T('Earn XP today to check in together.','今天獲得經驗值後即可一起打卡。'))+
+      duel('words')+duel('ear')+
+      options(f,'pose',T('Share a photo booth character','分享合照角色'),M.friends.map(x=>M.h(M.name(x.id))))+
+      (pose&&mine?btn('rl-pair',[mine.item,pose.item,level].join('|'),T('Bestie photo booth','好友拍貼'),'btn primary'):T('Both choose a character to unlock a photo.','雙方選擇角色即可解鎖合照。'))+'</div>'
+  }
   function card(f){
     return '<article class="panel">'+code(f.code)+
       (f.badges?'<p>🏅 '+(f.badges.map(id=>T(...badgeNames[id])).join(' · ')||T('No badges yet','尚無徽章'))+'</p>':'')+
@@ -251,7 +312,7 @@
       (f.challenge?challenge(f):'')+
       actions((f.open?control('visit',f.code,T('Visit cottage','拜訪小屋'),'primary'):T('Private cottage','私人小屋'))+
         (f.sent.includes('challenge')?T('Challenge sent ✓','已送出挑戰 ✓'):control('challenge',f.code,T('Send daily challenge','送出每日挑戰'))))+
-      '<details><summary>'+T('Manage friendship','管理好友')+'</summary>'+actions(control('remove',f.code,T('Remove','移除'))+control('block',f.code,T('Block','封鎖')))+'</details></article>'
+      '<details><summary>'+T('Manage friendship','管理好友')+'</summary>'+actions(control('remove',f.code,T('Remove','移除'))+control('block',f.code,T('Block','封鎖')))+'</details>'+extras(f)+'</article>'
   }
   function visit(){
     const {peer,room}=view.visit;
@@ -263,7 +324,7 @@
     }).join('');
     return `<section class="panel">${code(peer)}<div class="room-cover"><div class="dollhouse">
       <div class="room-wall wallpaper paper-${room.wall}"></div><div class="wood-floor"></div><div class="skirting"></div>${pieces}</div></div>
-      <h2>${sent?T('Sticker delivered ✓','貼紙已送達 ✓'):T('Leave a sticker','留下一張貼紙')}</h2>
+      ${options(view.friends.find(f=>f.code===peer),'guest',T('Sign guestbook','留言簿'),lines.slice(0,6).map((_,i)=>textLine(i)))}<h2>${sent?T('Sticker delivered ✓','貼紙已送達 ✓'):T('Leave a sticker','留下一張貼紙')}</h2>
       ${sent?'':actions(stickers.map((s,i)=>control('sticker',i,s)).join(''))}
       ${control('list','',T('Back to friends','返回好友'))}</section>`
   }
@@ -287,7 +348,7 @@
       <form data-form="circle-add" class="paper-form"><label class="field">${T('Add by friend code','輸入好友碼')}
       <input name="friend-code" autocomplete="off" autocapitalize="characters" maxlength="16" pattern="[A-Fa-f0-9]{16}" required></label>
       <button class="btn primary" type="submit">${T('Send request','送出邀請')}</button></form></section>
-      ${requests()}${sharing()}
+      ${requests()}${sharing()}<p>${T('One choice per activity per friend each day. Notes and shared study check-ins last seven calendar days. Duel results appear once both play. Level 2 unlocks matching bows.','每位好友每項活動每天一次，留言和打卡保留七個曆日。雙方作答後公布對戰結果。二級解鎖配對蝴蝶結。')}</p>
       <section class="panel"><h2>${T('Private access','私人存取')}</h2>
       <p>${T('Renew before this date to keep your code. Expired accounts are deleted.','請在此日期前更新以保留好友碼。過期帳戶會被刪除。')} ${new Date(view.expires).toISOString().slice(0,10)} UTC</p>
       ${actions(control('rotate','',T('Replace key · 90 days','更換金鑰 · 90 天'))+control('leave','',T('Leave and delete','退出並刪除')))}</section><h2>${T('My friends','我的好友')} · ${view.friends.length}</h2>

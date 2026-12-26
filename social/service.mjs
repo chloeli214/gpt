@@ -3,7 +3,9 @@ import {authenticate,authorize,reserve,erase,rotate,deleteChildren,retirement,fa
 
 const furniture = new Set(('window shelf rug bed desk plant loveseat sofa lamp plushie bunting flowers lanterns event-spring event-summer event-autumn event-winter event-birthday bunny-chair blue-chair fairy-lights petal-lights cat-chime tea-table berry-kotatsu cherry-bonsai sun-pot picnic-photos night-photos rail-poster moon-poster daisy-rug turtle-plush bunny-shelf melon-lamp cloud-bed lilac-sofa mint-desk winter-wreath pumpkin-glow hoshi-clock shoji sakura-drape tatami-rug chabudai cat-cushion paper-lamp deer-pot bear-print').split(' '));
 const medals = ['bear','stone','deer','cat','duck','puppy'];
+const noteMax={gift:5,card:11,guest:5,pose:5,together:0,words:2,ear:2};
 const actions = {
+  note:['peer','kind','item'],
   join:[], list:[], leave:[], rotate:['next'], retirement:['next'], share:['field','value'], request:['peer'], accept:['peer'],
   decline:['peer'], cancel:['peer'], remove:['peer'], block:['peer'], unblock:['peer'],
   visit:['peer'], sticker:['peer','item'], challenge:['peer'], answer:['peer','day','item']
@@ -117,6 +119,7 @@ async function run(q,lock,self,b,now){
       await q('DELETE FROM rl_links'+where,...pair);
       // Tombstones keep today's send limits even if the pair reconnects.
       await q('UPDATE rl_mail SET item=NULL,answer=NULL'+where,...pair);
+      await q('UPDATE rl_notes SET item=NULL'+where,...pair);
     };
     if(action==='unblock'){
       await q("DELETE FROM rl_links WHERE sender=? AND recipient=? AND state='blocked'",me,peer);
@@ -145,19 +148,29 @@ async function run(q,lock,self,b,now){
     }else{
       if(link?.state!=='friends')fail(403);
       if(action==='remove')await clear();
+      if(action==='note'){
+        if(typeof b.kind!=='string'||!Object.hasOwn(noteMax,b.kind)||!integer(item,noteMax[b.kind]))fail();
+        if(b.kind==='guest'&&(await q('SELECT room FROM rl_people WHERE code=?',peer))[0].room===null)fail(403);
+      }
       if(action==='visit'||action==='sticker'){
         const [owner]=await q('SELECT room FROM rl_people WHERE code=?',peer);
         if(owner.room===null)fail(403);
         visit={peer,room:JSON.parse(owner.room)};
       }
-      if(action==='challenge'||action==='sticker'){
+      if(action==='challenge'||action==='sticker'||action==='note'){
         if(action==='sticker'&&!integer(item,3))fail();
-        if((await q('SELECT kind FROM rl_mail WHERE day=? AND (sender=? OR recipient=?)',day,me,me)).length>=80||
-           (await q('SELECT kind FROM rl_mail WHERE day=? AND (sender=? OR recipient=?)',day,peer,peer)).length>=80)fail(429);
+        for(const id of [me,peer]){
+          const count=await q('SELECT kind FROM rl_mail WHERE day=? AND (sender=? OR recipient=?) UNION ALL SELECT kind FROM rl_notes WHERE day=? AND (sender=? OR recipient=?)',day,id,id,day,id,id);
+          if(count.length>=80)fail(429);
+        }
+        if(action==='note'){
+          if(!(await q('INSERT INTO rl_notes(sender,recipient,day,kind,item) VALUES(?,?,?,?,?) ON CONFLICT DO NOTHING RETURNING day',me,peer,day,b.kind,item)).length)fail(409);
+        }else{
         const question=new Date(day).getUTCDay();
         const sent=await q('INSERT INTO rl_mail(sender,recipient,day,kind,item) VALUES(?,?,?,?,?) ON CONFLICT DO NOTHING RETURNING day',
           me,peer,day,action,action==='sticker'?item:question);
         if(!sent.length)fail(409);
+        }
       }
       if(action==='answer'){
         if(!integer(item,2)||b.day!==day)fail(409);
@@ -175,6 +188,7 @@ async function run(q,lock,self,b,now){
   const denied=new Set(rows.filter(r=>r.state==='blocked').map(r=>r.code));
   const mail=await q('SELECT sender,recipient,kind,item,answer,day FROM rl_mail WHERE (sender=? OR recipient=?) AND item IS NOT NULL AND day>=?',me,me,
     oldestSticker);
+  const notes=await q('SELECT * FROM rl_notes WHERE (sender=? OR recipient=?) AND item IS NOT NULL AND day>=? ORDER BY day DESC',me,me,oldestSticker);
   for(const r of rows){
     if(denied.has(r.code)){
       if(r.state==='blocked'&&r.sender===me){result.blocked.push(r.code);result.instances[r.code]=r.instance}
@@ -194,6 +208,17 @@ async function run(q,lock,self,b,now){
       if(m.kind==='sticker')f.stickers.push({day:m.day,item:m.item});
       else if(m.day===day)f.challenge={item:m.item,answer:m.answer};
     }
+    const pair=notes.filter(n=>n.sender===r.code||n.recipient===r.code);
+    f.notes=[];
+    for(const n of pair){
+      const mine=n.sender===me;
+      if(mine&&n.day===day)f.sent.push(n.kind);
+      if(['ear','words'].includes(n.kind)){
+        if(n.day!==day||(!mine&&!f.sent.includes(n.kind)&&!pair.some(x=>x.kind===n.kind&&x.sender===me&&x.day===day)))continue;
+      }
+      f.notes.push({mine,kind:n.kind,item:n.item,day:n.day});
+    }
+    if(!f.notes.length)delete f.notes;
     result.friends.push(f);
   }
   return result;
