@@ -59,7 +59,7 @@
       ${Object.entries(placed()).map(piece).join('')}
       ${residents().map((id,i,list)=>{
         const n=list.length,step=Math.min(26,86/n);
-        return `<button class="room-friend ${n>1?'hk-resident':''}" style="${n>1?`left:${50+(i-(n-1)/2)*step}%;width:${Math.min(16,72/n)}%;top:${i%2?92:82}%;animation-delay:-${i*3}s;${editing||!(M.moving?.()??S.prefs.motion)?'animation:none':''}`:''}" data-act="go" data-v="friend/${id}" aria-label="${h(M.name(id))}">${art(id,M.getPose(id,editing?'idle':'walk'))}</button>`
+        return `<button class="room-friend ${!editing&&M.asleep()?"ls-sleep":""} ${n>1?'hk-resident':''}" style="${n>1?`left:${50+(i-(n-1)/2)*step}%;width:${Math.min(16,72/n)}%;top:${i%2?92:82}%;animation-delay:-${i*3}s;${editing||!(M.moving?.()??S.prefs.motion)?'animation:none':''}`:''}" data-act="go" data-v="friend/${id}" aria-label="${h(M.name(id))}">${art(id,!editing&&M.asleep()? 'moon-pajamas':M.getPose(id,editing?'idle':'walk'))}</button>`
       }).join('')}
     </div><div class="room-toolbar"><div class="room-label">${icon(editing?'pin':'heart')} <b>${editing?chosen?L(lot[chosen]):T('Select an item','選擇一件家具'):residents().map(id=>h(M.name(id))).join(' · ')}</b></div>
     ${editing&&chosen?`<div class="room-edit-tools">${M.styleTools(chosen)}${btn('rl-resize',chosen,T('Size','大小')+' '+(S.pocket.sizes[chosen]||100)+'%','text-btn')}${btn('room-hide',chosen,T('Put away','收起'),'text-btn')}${btn('room-reset',chosen,T('Reset position','重設位置'),'text-btn')}</div>`:''}
@@ -128,7 +128,7 @@
   M.on('profile-edit',()=>{document.querySelector('form[data-form=profile]')?.scrollIntoView({block:'start'})});
   M.route('cottage',()=>`<main class="shell cottage-page" id="main">${M.backbar()}<div class="life-title"><div>${M.pageHead(T('My Cottage','我的小屋'),T('A little room for you and ','你和夥伴的小天地 · ')+residents().map(id=>h(M.name(id))).join(' · '),'home','mint')}</div>
     <div class="actions">${btn('go','circle',T('Park friends','樂園好友'),'btn primary','heart')}${btn('profile-edit','',T('Edit profile','編輯個人檔案'),'btn outline','settings')}${btn('go','shop',T('Shop','商店')+' · '+S.coins,'btn outline','coin')}</div></div>
-    ${M.roomMenu()}<div class="cottage-grid">${room()}<aside class="panel furnishing-box"><h2>${T('My collection','我的收藏')}</h2>
+    ${M.sixNight()}${M.roomMenu()}<div class="cottage-grid">${room()}<aside class="panel furnishing-box"><h2>${T('My collection','我的收藏')}</h2>
     <div class="segmented topics">${[['furniture','Furniture','家具'],['wall','Walls','牆紙'],['wardrobe','Changing room','更衣室']].map(([k,en,zh])=>`<button data-act="room-tab" data-v="${k}" aria-pressed="${tab===k}">${T(en,zh)}</button>`).join('')}</div>
     ${inventory()}<div class="actions">${M.eventButton()}${btn('go','friend/'+S.profile.friend,T('Visit friend','和夥伴玩'),'text-btn','heart')}</div></aside></div>
     <section class="profile-section">${M.profileEditor()}</section></main>`);

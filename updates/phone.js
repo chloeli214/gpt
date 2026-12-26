@@ -23,6 +23,8 @@
  };
  M.afterPhone=route=>{
    if(route==='park'){
+     const top=document.querySelector('.rl-bar');
+     if(top)top.insertAdjacentHTML('afterend','<div class="ls-welcome">'+(hour()<12||M.isBirthday()?M.sixHello():'')+go('studyroom',T('Study room','自習室'))+go('sixroom',T('We Little RIIZE','夥伴小聚'))+'</div>');
      const map=document.querySelector('.map-plane');
      if(map&&weather()!==1)map.insertAdjacentHTML('beforeend','<div aria-hidden="true" class="rl-weather">'+Array.from({length:34},(_,i)=>'<i style="left:'+i*41%99+'%;top:'+i*23%97+'%;animation-delay:-'+i*.43+'s">'+['','','╱','🍁','❄'][weather()]+'</i>').join('')+'</div>');
    }
@@ -36,6 +38,7 @@
  const range={paper:4,rim:4,icons:3,charm:5,ribbon:5,sky:5,window:4,frame:3};
  M.on('rl-cycle',key=>{if(Object.hasOwn(range,key))p[key]=(p[key]+1)%range[key];else if(['lamp','night','rest'].includes(key))p[key]=!p[key];M.render()});
  const apps=[
+ ['studyroom','📚','Study room','自習室'],['sixroom','🌙','We Little','夥伴小聚'],['sixchat','💭','Group chat','群聊'],
  ['circle','💌','Friends','好友'],['briize','🧡','BRIIZE','粉絲天地'],['outings','🎡','Outings','遊樂日誌'],
  ['messages','💬','Messages','訊息'],['missions','🎯','Missions','任務'],['memories','🎀','Collect','收藏'],
  ['cottage','🏡','Home','小屋'],['photo','📷','Booth','拍貼'],['album','🌸','Album','相簿'],

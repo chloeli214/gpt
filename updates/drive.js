@@ -21,6 +21,12 @@
     return {placed,styles,sizes:M.cleanSizes(r.sizes),wall:r.wall}
   });
   data.parties=Object.fromEntries(M.friends.map(({id})=>[id,typeof p.parties?.[id]==="string"&&/^\d\d-\d\d$/.test(p.parties[id])?p.parties[id]:""]));
+  const six=p.six||{};
+  data.six={night:six.night===true,chat:Array.isArray(six.chat)?six.chat.filter(i=>[0,1,2,3,4,5].includes(i)).slice(-6):[],calls:{}};
+  for(const {id} of M.friends){
+    const c=six.calls?.[id];
+    if(validDate(c?.date)&&[0,1].includes(c.branch))data.six.calls[id]={date:c.date,branch:c.branch}
+  }
   data.resume=typeof p.resume==='string'&&/^[a-z-]+(\/[a-z0-9-]+)?$/.test(p.resume)?p.resume:'ticket';
   data.lastBackup=validDate(p.lastBackup)?p.lastBackup:'';
   data.wins=[...new Set((Array.isArray(p.wins)?p.wins:[]).filter(x=>typeof x==='string'&&/^[a-z0-9-]{1,48}$/.test(x)))];

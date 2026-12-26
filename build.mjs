@@ -87,7 +87,7 @@ await change('precache.js','self.PARK_FILES = [','self.PARK_FILES = [\n  "./app/
 
 // Keep the local passport format and service worker manifest compatible.
 // Keep the same script paths for visitors with an older sign-in screen open.
-for(const [target,modules] of [['core',['drive']],['main',['phone','briize']]]){
+for(const [target,modules] of [['core',['drive']],['main',['phone','briize','study','six']]]){
   const file='public/app/'+target+'.js';
   const sources=await Promise.all([...modules,target].map(id=>readFile('public/app/'+id+'.js','utf8')));
   await writeFile(file,sources.join('\n;\n'));
@@ -104,7 +104,15 @@ await change('app/pocket.js',"const offerHidden=()=>M.current==='welcome';","con
 await change('app/accounts.js','M.local={circleKey,',(await readFile('social/link.inc','utf8'))+'   M.local={syncLink,circleKey,');
 await change('app/accounts.js','rev++;recovered=false','rev++;recovered=false;M.queueStudySync?.()');
 await change('app/main.js','S.last=M.current;M.render();',(await readFile('updates/sync.js','utf8'))+'\n S.last=M.current;M.render();');
-await change('precache.js','hk9-phone-','hk12-daily-');
+await change('precache.js','hk9-phone-','hk13-study-');
 
 const saved=JSON.parse(await readFile('saved-voices.json','utf8')).map(([role,text])=>role+'|'+text);
 await change('app/fish.js','/*saved-pairs*/[]',()=>JSON.stringify(saved));
+await change('app/cards.js','const mark=(w,stage)=>','const mark=M.rateStudyWord=(w,stage)=>');
+await change('app/course-map.js',"${btn('go','levels'",()=>"${btn('go','studyroom',T('Study room','自習室'),'btn primary')}${btn('go','levels'");
+await change('app/lookup.js',"['trail','levels'","['studyroom','wordlens','retrylab','sixroom','sixchat','textschool','tales','shadowlab','messages','briize','trail','levels'");
+await change('app/main.js','M.afterPhone(route);',`if(!setup){
+      const target=app.querySelector('main .backbar,main .rl-bar');
+      if(target)target.insertAdjacentHTML('beforeend',M.lensButton())
+    }
+    M.afterPhone(route);`);

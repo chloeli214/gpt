@@ -38,9 +38,9 @@ const server=spawn(process.execPath,['server.mjs','--local-friends'],{
  });
  assert.deepEqual(pack,[true,1849]);console.log('Cached',pack[1]);
  await c.setOffline(true);await p.reload();await login();
- for(const r of ['phone','briize','cottage','outings','place/cafe','place/wheel','place/garden','place/theatre','place/arcade','place/post']){
+ for(const r of ['studyroom','shadowlab','tales','mockexam','wordlens','recall','retrylab','sixroom','sixchat','textschool','phone','briize','cottage','outings','place/cafe','place/wheel','place/garden','place/theatre','place/arcade','place/post']){
   await p.evaluate(v=>ML.go(v),r);assert.equal(await p.evaluate(()=>ML.current),r)
  }
- assert.deepEqual(errors,[]);console.log('Offline sign-in, phone, club, home, outings and six attractions OK')
+ assert.deepEqual(errors,[]);console.log('Offline study and companions, sign-in, phone, club, home, outings and six attractions OK')
  }finally{await browser?.close();server.kill();fs.rmSync(sandbox,{recursive:true,force:true})}
 })().catch(e=>{console.error(e);process.exitCode=1});
