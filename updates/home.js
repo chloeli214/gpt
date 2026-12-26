@@ -147,7 +147,7 @@
   const readyAt=[638, 638, 644, 647, 650, 653, 656, 659, 662, 665, 668, 671, 674, 639, 677, 680, 683, 686, 689, 638, 692, 695, 698, 701, 704, 707, 710, 713, 638, 716, 719, 722, 725, 728, 731, 641];
   let progress=638,checked=0;
   function refreshProgress(){
-    if(Date.now()-checked<120000||!navigator.onLine)return;
+    if(Date.now()-checked<120000||!navigator.onLine||!globalThis.AbortSignal?.timeout)return;
     checked=Date.now();
     fetch('/api/course-progress',{cache:'no-store',signal:AbortSignal.timeout(7000)})
       .then(r=>r.ok?r.json():null).then(x=>{
@@ -155,10 +155,10 @@
       }).catch(()=>{})
   }
   function chat(next=false){
+    refreshProgress();
     const r=state(),today=M.day(),chats=r.chats??=[];
     if(next||!chats.length||r.chatDay!==today){
       const prior=castFor(chats.at(-1));
-      refreshProgress();
       const last=M.parkChats[chats.at(-1)];
       if(chats.length===M.parkChats.length){
         r.previous=chats.slice(-12);chats.length=0
