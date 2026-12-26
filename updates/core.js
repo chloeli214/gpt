@@ -185,7 +185,7 @@
     try{
       for(const entry of queue){
         if(serial!==speechSerial)break;
-        const reader=M.voiceBus==='voice'&&!M.courseLine(entry)?'':id;
+        const reader=M.voiceBus==='voice'&&!M.courseLine(entry)&&!M.hasRecording(id,entry)?'':id;
         const local=await M.speechSource(entry,reader,request.signal,preview);
         if(serial!==speechSerial){if(local?.startsWith('blob:'))URL.revokeObjectURL(local);break}
         if(local){

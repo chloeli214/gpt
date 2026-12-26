@@ -132,6 +132,23 @@
  });
  let warmTimer,previousView='';
  const visited=new Set();
+ // A verified character + line must never fall through to generation, even on a miss.
+ const prepared=new Set(/*saved-pairs*/[]),pending=new Map();
+ M.hasRecording=(id,text)=>prepared.has(id+'|'+text);
+ function recording(id,text,key,cache){
+   if(pending.has(key))return pending.get(key);
+   const job=(async()=>{
+     const hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(text))),b=>b.toString(16).padStart(2,'0')).join('');
+     const r=await fetch('/api/recordings/'+id+'/'+hash,{signal:AbortSignal.timeout(8500)});
+     if(r.status!==200||!r.headers.get('content-type')?.startsWith('audio/mpeg'))return;
+     const data=await r.blob();
+     if(!data.size)return;
+     if(cache)try{await cache.put(key,new Response(data))}catch{}
+     return data
+   })().catch(()=>undefined).finally(()=>pending.delete(key));
+   pending.set(key,job);
+   return job
+ }
  M.warmVoices=()=>{
    clearTimeout(warmTimer);
    if(!settings.fish||!navigator.onLine||!globalThis.caches||navigator.connection?.saveData||document.hidden)return;
@@ -139,7 +156,7 @@
    const lines=[...document.querySelectorAll('main [data-act="speak"],main [data-act="friend-voice"]')].map(el=>{
      const v=el.dataset.v||'';
      return el.dataset.act==='friend-voice'?[v.split('|')[0],v.slice(v.indexOf('|')+1)]:[role,v]
-   }).filter(([id,t])=>ids[id]&&t&&publicLine(t)).slice(0,4);
+   }).filter(([id,t])=>ids[id]&&t&&(M.hasRecording(id,t)||publicLine(t))).slice(0,4);
    const page=M.current+JSON.stringify(lines);
    previousView=page;
    warmTimer=setTimeout(async()=>{
@@ -150,9 +167,7 @@
          const key=location.origin+'/.voice/'+ids[id]+'/'+encodeURIComponent(t);
          if(visited.has(key)||await cache.match(key))continue;
          if(visited.size>300)visited.clear();visited.add(key);
-         const hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t))),b=>b.toString(16).padStart(2,'0')).join('');
-         const r=await fetch('/api/recordings/'+id+'/'+hash,{signal:AbortSignal.timeout(8500)});
-         if(r.status===200&&r.headers.get('content-type')?.startsWith('audio/mpeg'))await cache.put(key,r)
+         await recording(id,t,key,cache)
        }
      }catch{}
    },650)
@@ -162,14 +177,23 @@
    let cache,url,blob;
    const name=M.name(id);
    const status=msg=>{if(!signal.aborted&&(preview||document.querySelector('#drawer[open] .fish-status')))tell(name+' · '+msg)};
-   if(publicLine(text)&&globalThis.caches&&location.protocol!=='file:'){
+   const saved=M.hasRecording(id,text);
+   url=location.origin+'/.voice/'+ids[id]+'/'+encodeURIComponent(text);
+   if((saved||publicLine(text))&&location.protocol!=='file:'){
      try{
        cache=await caches.open(store);
-       url=location.origin+'/.voice/'+ids[id]+'/'+encodeURIComponent(text);
        const cached=await cache.match(url);if(cached)blob=await cached.blob()
      }catch{cache=null}
    }
    if(signal.aborted)return;
+   if(saved&&!blob?.size){
+     blob=await recording(id,text,url,cache);
+     if(signal.aborted)return;
+     if(!blob){
+       status(T('Saved voice unavailable. Try again.','已儲存的語音暫時無法播放，請重試。'));
+       return
+     }
+   }
    if(blob){status(T('Saved Fish Audio','已儲存的 Fish Audio'));return URL.createObjectURL(blob)}
    try{
      if(rejected&&!preview&&!online)throw Error('key');

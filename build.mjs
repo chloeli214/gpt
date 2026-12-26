@@ -104,4 +104,7 @@ await change('app/pocket.js',"const offerHidden=()=>M.current==='welcome';","con
 await change('app/accounts.js','M.local={circleKey,',(await readFile('social/link.inc','utf8'))+'   M.local={syncLink,circleKey,');
 await change('app/accounts.js','rev++;recovered=false','rev++;recovered=false;M.queueStudySync?.()');
 await change('app/main.js','S.last=M.current;M.render();',(await readFile('updates/sync.js','utf8'))+'\n S.last=M.current;M.render();');
-await change('precache.js','hk9-phone-','hk10-sync-');
+await change('precache.js','hk9-phone-','hk11-audio-');
+
+const saved=JSON.parse(await readFile('saved-voices.json','utf8')).map(([role,text])=>role+'|'+text);
+await change('app/fish.js','/*saved-pairs*/[]',()=>JSON.stringify(saved));
