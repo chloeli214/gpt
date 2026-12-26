@@ -153,9 +153,9 @@
    clearTimeout(warmTimer);
    if(!settings.fish||!navigator.onLine||!globalThis.caches||navigator.connection?.saveData||document.hidden)return;
    const role=M.subjectReader()||S.profile.friend;
-   const lines=[...document.querySelectorAll('main [data-act="speak"],main [data-act="friend-voice"]')].map(el=>{
+   const lines=[...document.querySelectorAll('main [data-act="speak"],main [data-act="friend-voice"],main [data-act="chat-voice"]')].sort((a,b)=>Number(b.dataset.act==='chat-voice')-Number(a.dataset.act==='chat-voice')).map(el=>{
      const v=el.dataset.v||'';
-     return el.dataset.act==='friend-voice'?[v.split('|')[0],v.slice(v.indexOf('|')+1)]:[role,v]
+     return el.dataset.act!=='speak'?[v.split('|')[0],v.slice(v.indexOf('|')+1)]:[role,v]
    }).filter(([id,t])=>ids[id]&&t&&(M.hasRecording(id,t)||publicLine(t))).slice(0,4);
    const page=M.current+JSON.stringify(lines);
    previousView=page;

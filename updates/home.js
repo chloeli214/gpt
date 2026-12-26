@@ -140,17 +140,32 @@
   });
 
   // Keep a shuffled cycle per learner. Map encounters cannot interrupt a line being read.
+  const casts=['stone deer','bear duck','cat puppy','stone bear','duck cat','deer puppy','stone duck','bear cat','deer duck','stone puppy','deer cat','duck puppy','deer bear','stone cat','bear puppy'];
+  // Keep the four complete sets with their recorded speakers. Also use the
+  // matching characters for two partially recorded chats while the queue runs.
+  const recorded=new Map([
+    ['오늘 뭐 읽을 거야?','stone deer'],['우산 챙겼어?','bear duck'],
+    ['‘점메추’라고 톡이 왔어.','stone deer'],['공강 때 뭐 해?','stone deer']
+  ]);
+  const partial=new Map([['붕어빵은 팥이야, 슈크림이야?','cat puppy'],['설날에 떡국 먹었어?','stone bear']]);
+  const castFor=(index,fallback)=>recorded.get(M.parkChats[index]?.[3][0])||partial.get(M.parkChats[index]?.[3][0])||casts[fallback];
   function chat(next=false){
     const r=state(),today=M.day(),chats=r.chats??=[];
     if(next||!chats.length||r.chatDay!==today){
-      if(chats.length)r.cast=((r.cast||0)+1)%15;
+      const prior=castFor(chats.at(-1),r.cast||0);
+      if(chats.length){
+        r.cast=((r.cast||0)+1)%casts.length;
+        if(casts[r.cast]===prior)r.cast=(r.cast+1)%casts.length
+      }
       const last=M.parkChats[chats.at(-1)];
       if(chats.length===M.parkChats.length){
         r.previous=chats.slice(-12);chats.length=0
       }
       const blocked=[...(r.previous||[]).slice(chats.length),...chats];
       const choices=M.shuffle(M.parkChats.map((_,i)=>i).filter(i=>!blocked.includes(i)));
-      const changed=choices.find(i=>M.parkChats[i][1]!==last?.[1]||M.parkChats[i][2]!==last?.[2]);
+      const different=choices.filter(i=>castFor(i,r.cast||0)!==prior);
+      const changed=different.find(i=>recorded.has(M.parkChats[i][3][0]))??
+        different.find(i=>partial.has(M.parkChats[i][3][0]))??different[0];
       chats.push(last?(changed??choices[0]):0);
       r.chatDay=today
     }
@@ -159,7 +174,7 @@
   let reveal=false;
   function duo(next){
     const [first,stone,deer,...lines]=chat(next);
-    const [left,right]=['stone deer','bear duck','cat puppy','stone bear','duck cat','deer puppy','stone duck','bear cat','deer duck','stone puppy','deer cat','duck puppy','deer bear','stone cat','bear puppy'][state().cast||0].split(' ');
+    const [left,right]=castFor(state().chats.at(-1),state().cast||0).split(' ');
     const pair=[[left,stone],[right,deer]].map(([id,pose])=>
       btn('go','friend/'+id,art(id,pose,'',M.name(id)),'chat-friend')).join('');
     const translations=S.prefs.translations||reveal;
@@ -167,12 +182,12 @@
       const isRight=(first==='deer')!==Boolean(i%2),id=isRight?right:left;
       return `<div class="chat-line by-${isRight?'deer':'stone'}"><div><b lang="ko">${h(M.name(id))}</b><span role="button" tabindex="0" class="keep-chat" data-act="expression" data-v="${h(k)}" lang="ko" title="${T('Save this line','收藏這句')}">${h(k)}</span>
         ${translations?`<small>${h(T(e,z))}</small>`:''}</div>
-        ${iconBtn('friend-voice',id+'|'+k,T('Listen to ','聆聽 ')+M.name(id)+' · '+k,'speaker','sound-btn')}</div>`
+        ${iconBtn('chat-voice',id+'|'+k,T('Listen to ','聆聽 ')+M.name(id)+' · '+k,'speaker','sound-btn')}</div>`
     }).join('');
     return `<div class="chat-cast"><div class="pair-friends">${pair}</div>
       ${btn('next-moment','',repeatIcon+T('Next chat','下一段'),'btn outline')}
       ${S.prefs.translations?'':btn('show-chat-meaning','',translations?T('Hide translation','隱藏翻譯'):T('Translate','看翻譯'),'text-btn')}</div>
-      <div class="meeting-copy">${messages}</div>`
+      <div class="meeting-copy">${messages}<small class="chat-source" role="status"></small></div>`
   }
   function refreshChat(next,el){
     const box=document.querySelector('.park-talk');
@@ -180,7 +195,17 @@
     box.querySelector('[data-act="'+el.dataset.act+'"]').focus({preventScroll:true});
     M.save()
   }
+  M.on('chat-voice',(value,el)=>{
+    const [id,...rest]=value.split('|'),ids=castFor(state().chats.at(-1),state().cast||0).split(' ');
+    const label=el.closest('.meeting-copy').querySelector('.chat-source');
+    const status=mode=>{
+      const text={saved:T('Saved character voice','已儲存的角色語音'),pack:T('Built-in reading','內置朗讀'),device:T('Device voice','裝置語音'),missing:T('Korean voice unavailable','韓語語音暫時無法使用')};
+      label.textContent=M.name(id)+' · '+text[mode]
+    };
+    label.textContent='';
+    M.speak(rest.join('|'),S.prefs.speed,id,false,{ids,side:ids.indexOf(id),status})
+  });
   M.on('show-chat-meaning',(_,el)=>{reveal=!reveal;refreshChat(false,el)});
-  M.on('next-moment',(_,el)=>{M.stopAudio();refreshChat(true,el)});
+  M.on('next-moment',(_,el)=>{M.stopAudio();refreshChat(true,el);M.warmVoices?.()});
   M.meetingView=()=>`<section class="park-talk" aria-label="${T('Park chat','樂園對話')}" aria-live="polite">${duo(false)}</section>`
 })();

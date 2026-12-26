@@ -170,7 +170,7 @@
     cancelLine?.(true);
     M.sound?.speak(false)
   };
-  M.speak=async(input,speed=S.prefs.speed,id='',preview=false)=>{
+  M.speak=async(input,speed=S.prefs.speed,id='',preview=false,chat)=>{
     M.stopAudio();
     M.voiceBus=M.friends.some(f=>f.id===id)?'mascot':'voice';
     if(!id&&M.followCompanion())id=M.subjectReader()||S.profile.friend;
@@ -186,9 +186,11 @@
       for(const entry of queue){
         if(serial!==speechSerial)break;
         const reader=M.voiceBus==='voice'&&!M.courseLine(entry)&&!M.hasRecording(id,entry)?'':id;
-        const local=await M.speechSource(entry,reader,request.signal,preview);
+        const local=await M.speechSource(entry,reader,request.signal,preview,chat);
         if(serial!==speechSerial){if(local?.startsWith('blob:'))URL.revokeObjectURL(local);break}
         if(local){
+          const bundled=chat&&!local.startsWith('blob:');
+          if(chat)chat.status(bundled?'pack':'saved');
           const ok=await new Promise(resolve=>{
             const a=player=new Audio(local);
             const stalled=setTimeout(()=>{finish(false);a.pause()},Math.max(30000,entry.length*1100));
@@ -203,7 +205,9 @@
               // node on those devices, keeping native pitch-preserving rate control.
               a.volume=.5;
               if(a.volume!==.5){a.volume=1;voiceGain=M.sound.connectVoice(a)}
-              a.preservesPitch=true;a.playbackRate=speed;M.updateVoice();
+              const split=bundled&&chat.shared&&speed===1;
+              a.preservesPitch=!split;
+              a.playbackRate=split?(chat.side?1.045:.955):speed;M.updateVoice();
               a.onended=()=>finish(true);a.onerror=()=>finish(false);a.onpause=()=>finish(true);
               a.play().catch(()=>finish(false))
             }catch{finish(false)}
@@ -216,11 +220,14 @@
           break
         }
         const synth=globalThis.speechSynthesis;
-        const voice=M.pickVoice(reader);
+        const voice=chat?.reader||M.pickVoice(reader);
+        if(chat)chat.status(voice?'device':'missing');
         if(!voice){M.toast(M.T('Korean audio is unavailable on this device. Open the transcript to read along.','此裝置無法播放韓語語音，可展開逐字稿閱讀。'));break}
         await new Promise(resolve=>{
           const u=utterance=new SpeechSynthesisUtterance(entry);
-          u.lang='ko-KR';u.voice=voice;u.rate=M.voiceRate(id,speed);M.updateVoice();
+          u.lang='ko-KR';u.voice=voice;u.rate=chat?speed:M.voiceRate(id,speed);
+          if(chat?.shared)u.pitch=chat.side?1.08:.92;
+          M.updateVoice();
           const stalled=setTimeout(()=>{if(utterance===u){M.stopAudio();M.toast(M.T('Speech timed out. Try again.','語音逾時，請重試。'))}},Math.max(30000,entry.length*1100));
           u.onend=u.onerror=cancelLine=()=>{clearTimeout(stalled);if(utterance===u){utterance=cancelLine=null}resolve()};
           try{synth.speak(u)}catch{u.onerror()}

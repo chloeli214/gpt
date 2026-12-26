@@ -52,19 +52,36 @@
    const voices=system();
    return voices.find(v=>v.name===config[id])||voices[Math.max(0,roles.indexOf(id)-2)%voices.length]||null
  };
+ // Resolve the two fallback voices together. A global index modulo the
+ // number of installed voices can assign both sides the same Korean voice.
+ M.chatReaders=ids=>{
+   const quality=v=>/premium|프리미엄/i.test(v.name)?3:/enhanced|고품질/i.test(v.name)?2:v.localService?1:0;
+   const voices=system().filter(v=>navigator.onLine||v.localService!==false).sort((a,b)=>quality(b)-quality(a));
+   const unique=voices.filter((v,i)=>voices.findIndex(x=>x.name===v.name)===i);
+   const readers=ids.map(id=>unique.find(v=>v.name===config[id]));
+   for(let i=0;i<2;i++)readers[i]??=unique.find(v=>!readers.includes(v));
+   // A missing side uses the packaged Korean reading, never another character's clip.
+   return readers
+ };
  M.pickVoice=id=>device(id||config.general);
  M.voiceRate=(id,speed)=>speed*(pace[id]||1);
- M.speechSource=async(text,id,signal,preview=false)=>{
+ M.speechSource=async(text,id,signal,preview=false,chat)=>{
    const role=id||config.general,clip=globalThis.ML_AUDIO?.[text];
    if((preview||config.fish)&&Object.hasOwn(MALLANG_FISH,id)){
      const src=await M.fishAudio(text,id,signal,preview);
      if(src||(preview&&!M.hasRecording(id,text))||signal.aborted)return src
-   }else if(config.engine==='cloud'&&navigator.onLine&&can(role)){
+   }else if(!chat&&config.engine==='cloud'&&navigator.onLine&&can(role)){
      try{
        const res=await fetch('./api/voice',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({role,text}),signal:AbortSignal.any([signal,AbortSignal.timeout(22000)])});
        if(!res.ok||!res.headers.get('content-type')?.startsWith('audio/'))throw Error();
        const blob=await res.blob();if(!signal.aborted)return URL.createObjectURL(blob)
      }catch{if(!signal.aborted)M.toast(T('External speech unavailable. Using fallback.','外部語音暫時無法使用，改用備援。'))}
+   }
+   if(chat){
+     const readers=M.chatReaders(chat.ids);
+     chat.reader=readers[chat.side];
+     chat.shared=!readers[0]||!readers[1]||readers[0]===readers[1];
+     return clip&&!chat.reader?'./assets/audio/'+clip:null
    }
    const preferred=role&&(config[role]||id)&&device(role);
    return clip&&!preferred?'./assets/audio/'+clip:null

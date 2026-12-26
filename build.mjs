@@ -104,7 +104,7 @@ await change('app/pocket.js',"const offerHidden=()=>M.current==='welcome';","con
 await change('app/accounts.js','M.local={circleKey,',(await readFile('social/link.inc','utf8'))+'   M.local={syncLink,circleKey,');
 await change('app/accounts.js','rev++;recovered=false','rev++;recovered=false;M.queueStudySync?.()');
 await change('app/main.js','S.last=M.current;M.render();',(await readFile('updates/sync.js','utf8'))+'\n S.last=M.current;M.render();');
-await change('precache.js','hk9-phone-','hk13-study-');
+await change('precache.js','hk9-phone-','hk14-chat-');
 
 const saved=JSON.parse(await readFile('saved-voices.json','utf8')).map(([role,text])=>role+'|'+text);
 await change('app/fish.js','/*saved-pairs*/[]',()=>JSON.stringify(saved));
@@ -116,3 +116,5 @@ await change('app/main.js','M.afterPhone(route);',`if(!setup){
       if(target)target.insertAdjacentHTML('beforeend',M.lensButton())
     }
     M.afterPhone(route);`);
+
+await change('app/sound.js',"'next-track','speak',","'next-track','chat-voice','speak',");
