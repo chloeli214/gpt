@@ -1,0 +1,33 @@
+<svg id="still" xmlns="http://www.w3.org/2000/svg" viewBox="26 3 151 151" stroke-linecap="round" stroke-linejoin="round" class="face"><style>
+.closed-eye{opacity:0;animation:closed 4.7s steps(1) infinite}.open-eye{animation:open 4.7s steps(1) infinite}
+@keyframes closed{0%,96%,100%{opacity:0}93%{opacity:1}}
+@keyframes open{0%,96%,100%{opacity:1}93%{opacity:0}}
+.blink .closed-eye,.blink .open-eye{animation-duration:1.6s}
+.living{animation:breathe 3.6s ease-in-out infinite;transform-origin:100px 225px}
+@keyframes breathe{50%{transform:translateY(-1px) scale(1.006,1.012)}}
+.wave .left,.encourage .right,.celebrate .left,.celebrate .right{animation:wave .72s ease-in-out infinite alternate}
+@keyframes wave{from{transform:rotate(-9deg)}to{transform:rotate(16deg)}}
+.jump .living,.celebrate .living{animation:leap 1.5s ease-in-out infinite}
+@keyframes leap{0%,65%,100%{transform:translateY(0)}20%{transform:translateY(-12px)}40%{transform:translateY(-1px)}48%{transform:translateY(-4px)}}
+.walk .footA,.walk .footB{animation:step .7s ease-in-out infinite alternate}.walk .footB{animation-direction:alternate-reverse}
+@keyframes step{from{transform:translate(-3px,-6px) rotate(9deg)}to{transform:translate(2px,0) rotate(-6deg)}}
+.walk .living{animation:bob .7s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-3px)}}
+.think .head,.confused .head,.happy .head,.sleep .head{animation:tilt 2.4s ease-in-out infinite alternate}
+@keyframes tilt{from{transform:rotate(-4deg)}to{transform:rotate(4deg)}}
+.eat .prop,.read .prop,.accent{animation:float 2.1s ease-in-out infinite alternate}
+@keyframes float{to{transform:translate(1px,-4px)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+svg:target *{animation:none!important}</style><g class="head" style="transform-origin:100px 146px"><g ><g ><path d="M77.9 52.5 L74.8 39.5 C69.4 40 66.4 36.5 67.8 32.5 Q69.3 29.3 73.1 29.6 C70.5 21 70.7 16.5 74.8 15 C80.5 12.6 84.2 17.1 86.3 23.6 L93.9 49.7Z" fill="#67472e" stroke="#60412d" stroke-width="0.8"/>
+<path d="M106.4 50.2 L113.5 24.2 C115.6 17.4 119.9 13.1 124.3 14.9 C130.5 17.4 128.3 24 126.1 30.6 C131.5 28.7 134.3 32.3 133.1 36 C132.1 39.2 128.1 40.4 125.2 39.8 L122.4 53.9Z" fill="#67472e" stroke="#60412d" stroke-width="0.8"/></g>
+<g ><path d="M68.7 55.6 C60.7 46.6 48 41.1 45.7 47.9 C42.8 57.1 45.9 67.8 55.4 73.5 C50 86 48.8 99.3 50.7 111.4 L47.5 115.1 Q50.4 126 60.2 131.2 C79.6 150.2 125.1 151 143.1 131.4 Q152.5 128.2 155 117.4 L151.6 113.6 C153.6 99.4 151.2 84.7 145.3 73.5 C155.1 67.2 158.2 55.6 155.1 47.1 C152.9 41.5 138.7 45.7 131.9 55 Q101.2 42.2 68.7 55.6Z" fill="#edc999" stroke="#dfbf91" stroke-width="0.85"/>
+<path d="M64.8 61.4 C60.7 55.6 54.7 52.9 52.4 54.5 C51.5 60.7 55.4 65.2 59.7 66.8Z" fill="#f1bdad"/>
+<path d="M137 61.4 C140.3 55.6 146.9 52.1 149.6 54 C150 60.5 146.8 64.6 142 67.1Z" fill="#f1bdad"/></g>
+<g ><g ><g class="open-eye"><circle cx="84.6" cy="112.4" r="4.95" fill="#573b28"/></g>
+<g class="closed-eye"><path d="M79.75 111.9 Q83.6 115.4 89.44999999999999 111.5" fill="none" stroke="#4d3425" stroke-width="2.15"/></g></g>
+<g ><g class="open-eye"><circle cx="117" cy="112.4" r="4.95" fill="#573b28"/></g>
+<g class="closed-eye"><path d="M112.15 111.9 Q116 115.4 121.85 111.5" fill="none" stroke="#4d3425" stroke-width="2.15"/></g></g></g>
+
+<g ><ellipse cx="100.7" cy="124.9" rx="11.3" ry="8.4" fill="#fff9e8"/>
+<ellipse cx="100.8" cy="122.1" rx="4.95" ry="3.45" fill="#4d3425"/></g>
+</g></g></svg>

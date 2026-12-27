@@ -1,0 +1,55 @@
+<svg id="still" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 250" stroke-linecap="round" stroke-linejoin="round" class="read"><style>
+.closed-eye{opacity:0;animation:closed 4.7s steps(1) infinite}.open-eye{animation:open 4.7s steps(1) infinite}
+@keyframes closed{0%,96%,100%{opacity:0}93%{opacity:1}}
+@keyframes open{0%,96%,100%{opacity:1}93%{opacity:0}}
+.blink .closed-eye,.blink .open-eye{animation-duration:1.6s}
+.living{animation:breathe 3.6s ease-in-out infinite;transform-origin:100px 225px}
+@keyframes breathe{50%{transform:translateY(-1px) scale(1.006,1.012)}}
+.wave .left,.encourage .right,.celebrate .left,.celebrate .right{animation:wave .72s ease-in-out infinite alternate}
+@keyframes wave{from{transform:rotate(-9deg)}to{transform:rotate(16deg)}}
+.jump .living,.celebrate .living{animation:leap 1.5s ease-in-out infinite}
+@keyframes leap{0%,65%,100%{transform:translateY(0)}20%{transform:translateY(-12px)}40%{transform:translateY(-1px)}48%{transform:translateY(-4px)}}
+.walk .footA,.walk .footB{animation:step .7s ease-in-out infinite alternate}.walk .footB{animation-direction:alternate-reverse}
+@keyframes step{from{transform:translate(-3px,-6px) rotate(9deg)}to{transform:translate(2px,0) rotate(-6deg)}}
+.walk .living{animation:bob .7s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-3px)}}
+.think .head,.confused .head,.happy .head,.sleep .head{animation:tilt 2.4s ease-in-out infinite alternate}
+@keyframes tilt{from{transform:rotate(-4deg)}to{transform:rotate(4deg)}}
+.eat .prop,.read .prop,.accent{animation:float 2.1s ease-in-out infinite alternate}
+@keyframes float{to{transform:translate(1px,-4px)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+svg:target *{animation:none!important}</style><g class="living">
+<g ><g class="footA" style="transform-origin:100px 197px"><g ><g ><path d="M80 195.3 C64.8 194.5 44.9 201.2 43.7 214.7 C42.7 225.7 55.9 225.7 72.7 225.3 C88.4 225.1 99.6 225.1 101.1 217.5 C101.8 207.4 92.2 196.4 80 195.3Z" fill="#ffe76a" stroke="#efd75f" stroke-width="0.8"/>
+<path d="M48.2 218 Q52.8 221.3 60.4 221" fill="none" stroke="#ffe988" stroke-width="1.4"/></g></g></g>
+<g class="footB" style="transform-origin:100px 197px"><g transform="translate(202 0) scale(-1 1)"><g ><path d="M80 195.3 C64.8 194.5 44.9 201.2 43.7 214.7 C42.7 225.7 55.9 225.7 72.7 225.3 C88.4 225.1 99.6 225.1 101.1 217.5 C101.8 207.4 92.2 196.4 80 195.3Z" fill="#ffe76a" stroke="#efd75f" stroke-width="0.8"/>
+<path d="M48.2 218 Q52.8 221.3 60.4 221" fill="none" stroke="#ffe988" stroke-width="1.4"/></g></g></g></g>
+<g ><path d="M68 124.3 C56.3 139.6 51.4 164.7 53.7 183.2 C54.4 197.1 58.9 202.9 72.5 205.9 C84.9 208.8 115.6 210.2 131.9 205.9 C143.9 202.6 147 198.3 147.8 187.2 C149.5 166.2 144.4 139.9 132.7 125.7Z" fill="#c9c8cb" stroke="#acacb0" stroke-width="1.15"/>
+<circle cx="88.9" cy="146.8" r="1.18" fill="#929297"/>
+<circle cx="99.5" cy="156.7" r="1.16" fill="#929297"/>
+<circle cx="126.5" cy="169.2" r="1.15" fill="#929297"/>
+<circle cx="89.7" cy="179.7" r="1.1" fill="#929297"/></g>
+<g ><g class="left" style="transform-origin:65px 136px"><g ><path d="M65 136 Q46 159 80.5 158" fill="none" stroke="#b8b8bc" stroke-width="16.7"/>
+<path d="M65 136 Q46 159 80.5 158" fill="none" stroke="#c9c8cb" stroke-width="15"/></g></g>
+<g class="right" style="transform-origin:135px 136px"><g ><path d="M135 136 Q154 159 119.5 158" fill="none" stroke="#b8b8bc" stroke-width="16.7"/>
+<path d="M135 136 Q154 159 119.5 158" fill="none" stroke="#c9c8cb" stroke-width="15"/></g></g></g>
+<g class="head" style="transform-origin:100px 134px"><g ><g ><path d="M99.4 18 C135.4 17.5 162.6 52.3 163.1 87.4 C163.8 106.4 155.4 119.5 140.1 130.9 C130.5 139 114 140.4 99.1 140.2 C82.9 140 69.1 136.7 59.9 129.6 C45.9 119 34.1 104.7 34.2 87.1 C34.1 49.7 63.3 18.7 99.4 18Z" fill="#c9c8cb" stroke="#bdbdc0" stroke-width="0.7"/>
+<circle cx="105" cy="39.4" r="1.15" fill="#89898d"/>
+<circle cx="127.4" cy="43.4" r="1.12" fill="#89898d"/>
+<circle cx="93.5" cy="75.3" r="1.15" fill="#909094"/>
+<circle cx="153.6" cy="80.9" r="1.25" fill="#88898d"/>
+<ellipse cx="52.8" cy="92.1" rx="9.1" ry="8.1" fill="#f8cfd5" transform="rotate(-7 52.8 92.1)"/>
+<ellipse cx="139.4" cy="99.7" rx="9.5" ry="8.1" fill="#f8cfd5" transform="rotate(10 139.4 99.7)"/></g>
+<g ><g ><g class="open-eye"><g transform="translate(74.3 65.6) scale(1.04)"><path d="M-1 -10 C4 -11 10 -6.8 10.2 .5 C10.8 7.1 5.5 11.2 -.7 10.6 C-7.8 10.1 -11 5 -10.1 -1.2 C-9.2 -6.5 -6.4 -9 -1 -10Z" fill="#634832"/>
+<path d="M-1.5 -11.8 Q4.1 -11.9 7.3 -7.2" fill="none" stroke="#624631" stroke-width="2.1"/>
+<path d="M-5.4 -4 Q-6.9 -2.1 -6.2 .2 M2.4 5.8 L4.2 3.9 M.3 -6.7 L1.9 -5.1" fill="none" stroke="#92775d" stroke-width="1.05"/></g></g>
+<g class="closed-eye"><path d="M65.6 65.1 Q73.3 68.6 83.0 64.69999999999999" fill="none" stroke="#4d3425" stroke-width="2.15"/></g></g>
+<g ><g class="open-eye"><g transform="translate(124.9 74.3) scale(1.06)"><path d="M-1 -10 C4 -11 10 -6.8 10.2 .5 C10.8 7.1 5.5 11.2 -.7 10.6 C-7.8 10.1 -11 5 -10.1 -1.2 C-9.2 -6.5 -6.4 -9 -1 -10Z" fill="#634832"/>
+<path d="M-1.5 -11.8 Q4.1 -11.9 7.3 -7.2" fill="none" stroke="#624631" stroke-width="2.1"/>
+<path d="M-5.4 -4 Q-6.9 -2.1 -6.2 .2 M2.4 5.8 L4.2 3.9 M.3 -6.7 L1.9 -5.1" fill="none" stroke="#92775d" stroke-width="1.05"/></g></g>
+<g class="closed-eye"><path d="M116.0 73.8 Q123.9 77.3 133.8 73.39999999999999" fill="none" stroke="#4d3425" stroke-width="2.15"/></g></g></g>
+<path d="M70 52.2 Q75 53.8 78 55" fill="none" stroke="#4d3425" stroke-width="1.75"/>
+<g ><path d="M81.7 90.2 Q72.5 91.5 70.7 97.1 C68.8 102.6 72.9 107.5 78.2 107.7 Q83.1 107.6 87.6 100.4Z" fill="#f4bbc3" stroke="#4d3425" stroke-width="2.4"/>
+<path d="M76.8 100 Q79.3 99.6 82 97.3" fill="none" stroke="#4d3425" stroke-width="1.75"/>
+<path d="M81.4 87.7 C82.9 103 103.5 112.7 117.1 97.7" fill="none" stroke="#4d3425" stroke-width="2.75"/></g></g></g>
+<g class="prop accent"><g transform="translate(100 139)"><path d="M-29 0Q-18 -4 0 3Q18 -4 29 0V27Q15 24 0 31Q-14 25 -29 27Z" fill="#d0e9dc" stroke="#679482" stroke-width="1.7"/>
+<path d="M0 3V31M-23 7L-6 10M7 10L22 7M-23 13L-8 16M7 16L22 13" fill="none" stroke="#7fa693" stroke-width="1.7"/></g></g></g></svg>

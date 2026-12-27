@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="138" height="214" viewBox="0 0 138 214" stroke-linecap="round" stroke-linejoin="round"><defs><linearGradient id="petal" x2="0%" y2="100%"><stop stop-color="#ffbcc6"/><stop offset="1" stop-color="#f58f9a"/></linearGradient><linearGradient id="butter" x2="0%" y2="100%"><stop stop-color="#fff6b0"/><stop offset="1" stop-color="#ffca63"/></linearGradient><linearGradient id="sky" x2="0%" y2="100%"><stop stop-color="#dcf4fd"/><stop offset="1" stop-color="#8bcbdc"/></linearGradient><linearGradient id="cream" x2="0%" y2="100%"><stop stop-color="#fffcf1"/><stop offset="1" stop-color="#ffdfae"/></linearGradient></defs><g transform="translate(5 5) rotate(0) scale(1)"><g transform="translate(64 0) rotate(0) scale(1)"><g ><path d="M0 4V40" fill="none" stroke="#98634b" stroke-width="3.1"/>
+<g ><ellipse cx="0" cy="12" rx="7" ry="7" fill="url(#butter)" stroke="#98634b" stroke-width="1.55"/>
+<circle cx="-2.1" cy="9.2" r="1.47" fill="#fffdf9"/></g>
+<ellipse cx="0" cy="28" rx="9" ry="5" fill="url(#petal)" stroke="#b95964" stroke-width="1.7"/>
+<g ><path d="M-36 57Q-42 11 -15 41Z" fill="#fff8e5" stroke="#98634b" stroke-width="2.1"/>
+<g transform="scale(-1 1)"><path d="M-36 57Q-42 11 -15 41Z" fill="#fff8e5" stroke="#98634b" stroke-width="2.1"/></g></g>
+<g ><path d="M-32 48L-31 37L-24 43Z" fill="url(#petal)"/>
+<g transform="scale(-1 1)"><path d="M-32 48L-31 37L-24 43Z" fill="url(#petal)"/></g></g>
+<path d="M-47 90Q-37 82 -39 69C-40 22 39 23 39 68Q39 81 47 90C37 100 -39 100 -47 90Z" fill="url(#cream)" stroke="#98634b" stroke-width="2.1"/>
+<path d="M-30 59Q-24 45 -11 45" fill="none" stroke="#fffdf9" stroke-width="3"/>
+<g transform="translate(0 65) rotate(0) scale(1.54)"><g ><g ><g ><ellipse cx="-9" cy="-1" rx="2.1" ry="2.65" fill="#69422e"/>
+<ellipse cx="-13" cy="3" rx="3.7" ry="2" fill="#f8a7b9"/></g>
+<g transform="scale(-1 1)"><g ><ellipse cx="-9" cy="-1" rx="2.1" ry="2.65" fill="#69422e"/>
+<ellipse cx="-13" cy="3" rx="3.7" ry="2" fill="#f8a7b9"/></g></g></g>
+<path d="M-3 3Q0 7 3 3" fill="none" stroke="#69422e" stroke-width="1.8"/></g></g>
+<g ><path d="M-31 67L-39 65M-31 74L-39 77" fill="none" stroke="#98634b" stroke-width="1.9"/>
+<g transform="scale(-1 1)"><path d="M-31 67L-39 65M-31 74L-39 77" fill="none" stroke="#98634b" stroke-width="1.9"/></g></g>
+<ellipse cx="0" cy="91" rx="47" ry="7" fill="url(#petal)" stroke="#98634b" stroke-width="1.8"/>
+<path d="M0 93V130" fill="none" stroke="#98634b" stroke-width="2"/>
+<g ><ellipse cx="0" cy="104" rx="7" ry="7" fill="url(#butter)" stroke="#98634b" stroke-width="1.55"/>
+<circle cx="-2.1" cy="101.2" r="1.47" fill="#fffdf9"/></g>
+<g transform="translate(0 121) rotate(-9) scale(1)"><g ><path d="M-14 1L14 -2L20 76L-13 74Z" fill="url(#sky)" stroke="#527e91" stroke-width="1.7"/>
+<path d="M-9 9H10" fill="none" stroke="#fff8e5" stroke-width="2"/>
+<g transform="translate(-1 33) rotate(-12) scale(0.89)"><g ><path d="M6 0Q9 -9 16 -8L13 -1Q18 0 17 6Q9 7 6 2Z" fill="#ffac88" stroke="#dc536b" stroke-width="1"/>
+<ellipse cx="-2" cy="0.4" rx="9" ry="6" fill="#fa716c" stroke="#dc536b" stroke-width="1"/>
+<circle cx="-6" cy="-1" r="1.4" fill="#865044"/>
+<path d="M3 -4 Q-1 0 4 5" fill="none" stroke="#fffaea" stroke-width="2"/></g></g>
+<g transform="translate(4 55) rotate(-12) scale(0.81)"><g ><path d="M6 0Q9 -9 16 -8L13 -1Q18 0 17 6Q9 7 6 2Z" fill="#ffac88" stroke="#dc536b" stroke-width="1"/>
+<ellipse cx="-2" cy="0.4" rx="9" ry="6" fill="#fa716c" stroke="#dc536b" stroke-width="1"/>
+<circle cx="-6" cy="-1" r="1.4" fill="#865044"/>
+<path d="M3 -4 Q-1 0 4 5" fill="none" stroke="#fffaea" stroke-width="2"/></g></g>
+<circle cx="-4" cy="17" r="2" fill="#fff8e5"/>
+<circle cx="8" cy="22" r="2.4" fill="#fffdf9"/>
+<circle cx="0" cy="6" r="3" fill="#98634b"/></g></g>
+<g transform="translate(47 34) scale(1.833)"><path d="M0 -6 Q.95 -1.15 4.7 -.2 Q1.1 .9 .15 6 Q-1.05 1.2 -4.8 .2 Q-1 -.6 0 -6Z" fill="#ffbf51"/></g>
+<g transform="translate(-48 115) scale(1.167)"><path d="M0 -6 Q.95 -1.15 4.7 -.2 Q1.1 .9 .15 6 Q-1.05 1.2 -4.8 .2 Q-1 -.6 0 -6Z" fill="#f49e64"/></g></g></g></g></svg>
