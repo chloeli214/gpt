@@ -1,0 +1,40 @@
+name: Publish RIIZING LAND free edition
+on:
+  push:
+    branches: [riizing-free]
+    paths: ['free-publish.txt']
+permissions: {}
+concurrency:
+  group: riizing-free-pages
+  cancel-in-progress: false
+jobs:
+  build:
+    if: github.repository == 'chloeli214/gpt' && github.event.repository.private == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Prepare verified course files and existing recordings
+        run: node free.mjs
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: public
+          retention-days: 1
+  publish:
+    needs: build
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    permissions:
+      pages: write
+      id-token: write
+    steps:
+      - name: Publish static files only
+        id: deployment
+        uses: actions/deploy-pages@v4
