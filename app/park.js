@@ -25,7 +25,7 @@
   function guideCards(group='all'){
     return `<div class="guide-grid">${M.places.filter(p=>group==='all'||p.group===group).map(p=>`<button class="place-tile" data-act="go" data-v="place/${p.id}"><span class="tile-icon tint-${p.tint}">${icon(p.icon)}</span><span class="tile-copy"><b>${L(p)}</b><small>${L(p.detail)}</small></span></button>`).join('')}</div>`
   }
-  M.route('park',()=>`<main id="main" class="shell home">${M.phoneBar()}${map()}<div class="park-lower">${pass()}</div>${friends()}
+  M.route('park',()=>`<main id="main" class="shell home">${M.parkShortcuts()}${map()}<div class="park-lower">${pass()}</div>${friends()}
     <section class="directory-section"><div class="section-top"><h2>${T('Attraction guide','景點指南')}</h2><div class="segmented">${[['all',T('All','全部')],['learn',T('Learning','學習')],['life',T('Park life','樂園生活')]].map(([key,label])=>`<button data-act="filter" data-v="${key}" aria-pressed="${filter===key}">${label}</button>`).join('')}</div></div>${guideCards(filter)}</section></main>`);
   M.on('filter',v=>{filter=v;M.render()});
   M.on('guide',()=>M.drawer(T('Park directory','樂園設施指南'),M.extraNavigation()+M.toolsNav()+guideCards()));

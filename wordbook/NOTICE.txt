@@ -1,0 +1,6 @@
+Korean Learners’ Dictionary (한국어기초사전) · National Institute of Korean Language, Republic of Korea.
+https://krdict.korean.go.kr/
+Source text via https://github.com/basickorean/basickorean-vocab/tree/01516acf2c5c9796e3ccfe2b89b1d75a7536b5a1
+The selected dictionary text and derived lookup data are licensed under Creative Commons Attribution-ShareAlike 2.0 Korea.
+https://creativecommons.org/licenses/by-sa/2.0/kr/
+RIIZING LAND selected and shortened entries, converted Chinese text to Traditional Chinese, assembled lookup indexes and divided the data for offline use. No original media is included.

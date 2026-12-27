@@ -38,16 +38,16 @@
  },5800);
  const controls=(log,i)=>`<div class="pocket-tools">
    ${log.read?btn('expression',log.card?.ko||log.read,'☆ '+T('Expression','用語'),'text-btn'):''}
-   ${log.read?iconBtn('p-replay',i,T('Replay','重播'),'speaker'):''}
+   ${log.read?M.replyLines(log).length?iconBtn('p-replay',i,T('Replay','重播'),'speaker'):btn('p-local',i,M.wordReader(log)?M.h(M.name(M.wordReader(log))):T('Local reading','本機朗讀'),'text-btn','speaker'):''}
    ${btn('p-star',i,log.star?'★':'☆','text-btn')}
    ${log.card?btn('p-save',i,M.savedWord(log.card)?T('Saved ✓','已收藏 ✓'):T('Save to My Vocabulary','存到我的詞彙'),'text-btn','heart'):''}
   </div>`;
  function message(a,i){
    if(a.ask)return `<div class="pocket-ask">${h(a.text)}${a.context?.sentence?`<small>${h(a.context.topic)} · L${a.context.level}\n${h(a.context.sentence)}</small>`:''}</div>`;
-   return `<article class="pocket-reply"><div class="pocket-line">${art(a.friend,'face')}<b>${M.name(a.friend)}</b><small>${a.live?T('AI','AI'):T('Built-in','內建')}</small></div>
+   return `<article class="pocket-reply"><div class="pocket-line">${art(a.friend,'face')}<b>${M.name(a.friend)}</b><small>${M.replySource(a)}</small></div>
    <div class="pocket-text">${h(a.text)}</div>
    ${a.more||a.card?`<details><summary>${T('More detail & examples','詳細說明與例句')}</summary>${a.card?M.termDetails(a.card):''}<p class="pocket-text">${h(a.more)}</p></details>`:''}
-   ${controls(a,i)}</article>`
+   ${a.card?.origin==='NIKL'?M.sourceNotice():''}${controls(a,i)}</article>`
  }
  function past(){
    const matches=a=>(!onlyStars||a.star)&&[a.text,a.more,a.context?.sentence,a.card?.ko].join(' ').toLowerCase().includes(query.toLowerCase());
@@ -62,9 +62,9 @@
     <header class="pocket-line"><strong>${M.name(friend)}</strong>${M.radioDialogLink()}${btn('p-new','',T('New','新對話'),'text-btn') }${btn('p-past','',history?T('Back','返回'):T('History','紀錄'),'text-btn','book')}${iconBtn('p-close','',T('Close','關閉'),'close')}</header>
     ${history?`<div class="history-find"><input type="search" placeholder="${T('Search history','搜尋紀錄')}" id="p-search" value="${h(query)}">${btn('p-stars','',onlyStars?'★':'☆','text-btn')}</div><section class="pocket-scroll" id="p-results">${past()}</section><footer>${btn('p-remove','all',T('Clear history','清除全部紀錄'),'text-btn')}</footer>`:`
     <nav class="p-tutors">${M.friends.map(f=>`<button data-act="p-select" data-v="${f.id}" aria-label="${M.name(f.id)}" aria-pressed="${f.id===friend}" title="${M.name(f.id)}">${art(f.id,'face')}</button>`).join('')}</nav>
-    <div class="pocket-line p-mode">${ready()?btn('p-mode','',live?T('Auto · built-in first','自動 · 內建優先'):T('Offline only · enable auto','僅離線 · 啟用自動'),'text-btn'):T('Offline · built-in tutor','離線 · 內建老師')}${btn('voices','',T('Voices','語音'),'text-btn','speaker')}</div>
+    <div class="pocket-line p-mode">${ready()?btn('p-mode','',live?T('Auto · built-in first','自動 · 內建優先'):T('Offline only · enable auto','僅離線 · 啟用自動'),'text-btn'):T('Course + dictionary','教材 + 詞典')}${btn('voices','',T('Voices','語音'),'text-btn','speaker')}</div>
     ${live&&ready()?`<small style="display:block;padding:0 12px 5px">${T('Unanswered questions and relevant context go to OpenRouter. Tap Auto for offline only.','查不到時會將問題和相關內容傳給 OpenRouter。按「自動」可切換至離線。')}</small>`:''}
-    <div class="pocket-scroll" aria-live="polite">${log.length?log.map(message).join(''):`<div class="p-welcome">${art(friend,'wave')}<b>${T('What would you like to learn?','今天想學什麼？')}</b><p>${T('Ask in English, Chinese or Korean.','可用英文、中文或韓文提問。')}</p>${['설레다','보고 싶어 / 그리워','괜찮아 / 괜찮아요','먹었어요','ㄱㅊ'].map(q=>btn('p-example',q,q,'select-chip')).join('')}</div>`}
+    <div class="pocket-scroll" aria-live="polite">${log.length?log.map(message).join(''):`<div class="p-welcome">${art(friend,'wave')}<b>${T('What would you like to learn?','今天想學什麼？')}</b><p>${T('Ask in English, Chinese or Korean.','可用英文、中文或韓文提問。')}</p>${['금붕어','설레다','보고 싶어 / 그리워','괜찮아 / 괜찮아요','먹었어요','ㄱㅊ'].map(q=>btn('p-example',q,q,'select-chip')).join('')}</div>`}
     ${busy?T('Checking your question…','正在查看問題…'):''}</div>
     <form data-form="p-send"><textarea id="p-input" rows="1" maxlength="900" name="question" placeholder="${T('Ask a Korean question…','詢問韓語問題…')}" required>${h(draft)}</textarea><button class="btn primary" ${busy?'disabled':''}>${T('Send','送出')}</button></form>`}
    </section>`
@@ -98,7 +98,7 @@
    dock.innerHTML=open?panel():`${notice?`<div class="friend-notice"><button data-act="p-notice"><b lang="ko">${notice.ko}</b><small>${L(notice)}</small></button><div class="pocket-line">${iconBtn('friend-voice',id+'|'+notice.ko,T('Replay','重播'),'speaker')}${btn('p-dismiss','',T('Dismiss','關閉'),'text-btn')}</div></div>`:''}<button class="floating-friend" data-act="p-float" aria-label="${T('Ask my mascot','問問夥伴')} · ${M.name(id)}">${art(id,M.getPose(id))}<span>···</span></button>`;
    if(!open)dockClear();const box=dock.querySelector('.pocket-scroll');if(box)box.scrollTop=scroll?box.scrollHeight:y||0;
  }
- const offerHidden=()=>M.current==='welcome'||(!open&&['phone','drive'].includes(M.current));
+ const offerHidden=()=>M.current==='welcome'||(!open&&M.current==='drive');
  let previousPage='';
  M.floatTutor=()=>{
    if(previousPage!==M.current){if(open){open=false;history=false}previousPage=M.current}
@@ -118,20 +118,20 @@
    t.log.push({ask:true,friend:id,text:q,context});draft='';busy=true;M.save();paint(true);
    let answer;
    try{
-   answer=M.builtInAnswer(q,context,id);
+   answer=M.builtInAnswer(q,context,id)||await M.dictionaryAnswer(q,context);
    if(!answer&&live&&ready()){
      try{answer={...await M.askServer(payload),live:true}}catch(e){
        M.toast(e.message==='limit'?T('AI request limit reached. Using built-in practice.','已達 AI 用量上限。'):T('Live tutor unavailable. Using built-in practice.','即時導師暫時無法使用，已切換到內建練習。'))
      }
    }
-   if(!answer)answer={text:T('I couldn’t find that in the built-in material. Try another spelling or check the live connection.','內建資料中找不到。請試試其他拼法或確認即時連線。'),live:false};
+   if(!answer)answer={text:T('I couldn’t match that in the course or dictionary. Try a single word, or a verb ending in 다. For example, ask “What does 금붕어 mean?”','教材和詞典都找不到。請試試單一詞語或以 다 結尾的原形，例如「금붕어 是什麼意思？」'),live:false};
    if(answer.card)answer.card=M.safeCard(answer.card);
    const ref=context||answer.card&&M.contextFor(answer.card.ko,answer.card.example.ko,answer.card);
    t.log.push({...answer,context:ref,friend:id});const talked=M.activity().talked;if(!talked.includes(id))talked.push(id)
    }catch{
      t.log.push({friend:id,text:T('I couldn’t check that. Please try a shorter word or sentence.','我無法確認這段內容，請試試較短的單字或句子。')})
    }finally{busy=false;M.save();paint(true)}
-   if(answer&&id===friend&&open&&!history&&!document.hidden&&t===thread()&&S.prefs.autoVoice&&!M.sound.state.mic&&!M.sound.state.speaking)M.speak(M.voiceLines(answer),S.prefs.speed,id)
+   if(answer&&id===friend&&open&&!history&&!document.hidden&&t===thread()&&S.prefs.autoVoice&&!M.sound.state.mic&&!M.sound.state.speaking){const lines=M.replyLines({...answer,friend:id});if(lines.length)M.speak(lines,S.prefs.speed,id)}
  }
  // A closed tab may leave a saved question without a reply. Never resend it to a provider.
  for(const t of data.threads){
@@ -161,7 +161,8 @@
  M.on('p-delete',id=>{data.threads=data.threads.filter(t=>id!=='all'&&t.id!==id);if(!thread())data.last='';M.closeDrawer();M.save();paint()});
  M.on('p-star',v=>{const a=thread().log[+v];a.star=!a.star;M.save();paint()});
  M.on('p-save',v=>{M.saveTerm(thread().log[+v].card);paint()});
- M.on('p-replay',v=>{const a=thread().log[+v];M.speak(M.voiceLines(a),S.prefs.speed,a.friend)});
+ M.on('p-local',v=>{const a=thread().log[+v],id=M.wordReader(a);if(id)M.speak(a.card.ko,S.prefs.speed,id);else M.speak(M.voiceLines(a),S.prefs.speed,a.friend,false,{local:true})});
+ M.on('p-replay',v=>{const a=thread().log[+v];M.speak(M.replyLines(a),S.prefs.speed,a.friend)});
  M.on('p-example',q=>ask(q));
  M.on('p-mode',()=>{if(live){live=false;data.mascotOffline=true;M.save();paint();return}M.drawer(T('Enable automatic answers?','使用即時 AI？'),`<p>${T('Questions, lesson context and up to six recent messages go to the configured AI service (OpenRouter in the online park) until you turn this off.','開啟後，問題、課文脈絡與最近六則訊息會傳給設定的服務商。')}</p>${btn('p-live','',T('Enable automatic answers','本次啟用'),'btn primary')}`)});
  M.on('p-live',()=>{live=true;data.mascotOffline=false;M.save();M.closeDrawer();paint()});

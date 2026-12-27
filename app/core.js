@@ -101,7 +101,7 @@
    });
    M.route('drive',()=>{
      incoming=file=handle=null;
-     return M.phonePage(T('Encrypted backup','加密備份'),'<section class="panel"><p>'+T('Save a private copy to iCloud Drive or your synced folder. On the other device, create a local pass and choose the latest file here. Sync is manual. Copies include diary, chats and photos, never your friend key. Keep your phrase safe. Lost phrases cannot be recovered.','將私人副本儲存到 iCloud 雲碟或同步資料夾。在另一部裝置建立本機通行證，再於此選擇最新檔案。手動同步包括日記、對話及照片，不含好友金鑰。請妥善保存密語，遺失無法復原。')+'</p><form data-form="secure" class="paper-form"><label class="field">'+T('Restore file · leave blank to create a backup','還原檔案 · 建立備份請留空')+'<input type="file" name="archive"></label><label class="field">'+T('Secret phrase · 12+ characters','密語 · 最少 12 字')+'<input type="password" name="phrase" required minlength="12" autocomplete="off"></label><label class="field">'+T('Repeat for a new backup only','僅新備份需重複輸入')+'<input type="password" name="again" autocomplete="off"></label><button class="btn primary">'+T('Prepare backup or inspect file','準備備份或檢查檔案')+'</button></form><div id="rl-result" role="status"></div>'+M.syncForm()+'</section>')
+     return M.parkPage(T('Encrypted backup','加密備份'),'<section class="panel"><p>'+T('Save a private copy to iCloud Drive or your synced folder. On the other device, create a local pass and choose the latest file here. Sync is manual. Copies include diary, chats and photos, never your friend key. Keep your phrase safe. Lost phrases cannot be recovered.','將私人副本儲存到 iCloud 雲碟或同步資料夾。在另一部裝置建立本機通行證，再於此選擇最新檔案。手動同步包括日記、對話及照片，不含好友金鑰。請妥善保存密語，遺失無法復原。')+'</p><form data-form="secure" class="paper-form"><label class="field">'+T('Restore file · leave blank to create a backup','還原檔案 · 建立備份請留空')+'<input type="file" name="archive"></label><label class="field">'+T('Secret phrase · 12+ characters','密語 · 最少 12 字')+'<input type="password" name="phrase" required minlength="12" autocomplete="off"></label><label class="field">'+T('Repeat for a new backup only','僅新備份需重複輸入')+'<input type="password" name="again" autocomplete="off"></label><button class="btn primary">'+T('Prepare backup or inspect file','準備備份或檢查檔案')+'</button></form><div id="rl-result" role="status"></div>'+M.syncForm()+'</section>')
    })
  }
 })();
@@ -352,9 +352,19 @@
     try{
       for(const entry of queue){
         if(serial!==speechSerial)break;
-        const reader=M.voiceBus==='voice'&&!M.courseLine(entry)&&!M.hasRecording(id,entry)?'':id;
+        const generic=M.voiceBus==='voice'&&M.followCompanion()&&!chat&&!preview;
+        const reader=M.recordedReader?M.recordedReader(entry,id,generic):id;
+        M.speakerId=reader;
+        if(reader&&M.characterLevel(reader)===0){M.toast(M.T('This reader is muted in Voices.','此角色已在語音設定中靜音。'));break}
+        const recorded=!chat?.local&&(preview||S.shelf.voice.fish)&&M.hasRecording(reader,entry);
+        if(M.voiceBus==='mascot'&&!recorded&&S.shelf.voice.fish&&!chat&&!preview&&M.offerReading){
+          M.offerReading(entry,id,speed);break
+        }
         const local=await M.speechSource(entry,reader,request.signal,preview,chat);
         if(serial!==speechSerial){if(local?.startsWith('blob:'))URL.revokeObjectURL(local);break}
+        if(recorded&&!local&&!chat?.status){
+          M.toast(M.T('Recording unavailable. Reconnect and tap again.','未能讀取錄音。請連線再試。'));break
+        }
         if(local){
           chat?.status?.('saved');
           const ok=await new Promise(resolve=>{
@@ -380,16 +390,18 @@
           if(ok||serial!==speechSerial)continue
         }
         if(chat?.status){chat.status(local?'failed':'pending');break}
+        if(recorded){M.toast(M.T('Playback failed. Tap to retry.','播放失敗，請再試。'));break}
         if(preview&&!M.hasRecording(reader,entry)){
           if(local){const info=document.querySelector('#drawer .fish-status');if(info)info.textContent=M.T('Could not play this preview. Try again.','無法試聽，請重試。')}
           break
         }
+        if(!chat?.local&&S.shelf.voice.fish&&M.followCompanion())M.toast(M.T('Device reading · no character recording','裝置朗讀 · 未有角色錄音'));
         const synth=globalThis.speechSynthesis;
         const voice=M.pickVoice(reader);
         if(!voice){M.toast(M.T('Korean audio is unavailable on this device. Open the transcript to read along.','此裝置無法播放韓語語音，可展開逐字稿閱讀。'));break}
         await new Promise(resolve=>{
           const u=utterance=new SpeechSynthesisUtterance(entry);
-          u.lang='ko-KR';u.voice=voice;u.rate=M.voiceRate(id,speed);
+          u.lang='ko-KR';u.voice=voice;u.rate=M.voiceRate(reader,speed);
           M.updateVoice();
           const stalled=setTimeout(()=>{if(utterance===u){M.stopAudio();M.toast(M.T('Speech timed out. Try again.','語音逾時，請重試。'))}},Math.max(30000,entry.length*1100));
           u.onend=u.onerror=cancelLine=()=>{clearTimeout(stalled);if(utterance===u){utterance=cancelLine=null}resolve()};

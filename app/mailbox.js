@@ -89,7 +89,7 @@
    for(const img of portraits())if(img.dataset.awake){img.src=img.dataset.awake;delete img.dataset.awake}
    const who=M.current.startsWith('friend/')?M.current.split('/')[1]:S.profile.friend;
    const [ko,en,zh]=greetings[M.friends.findIndex(f=>f.id===who)];
-   if(S.shelf.voice.fish&&S.prefs.autoVoice&&!S.audio.muted&&!M.sound.state.mic&&!M.sound.state.speaking&&['park','friend','cottage'].includes(M.current.split('/')[0]))M.speak(ko,S.prefs.speed,who);
+   if(S.shelf.voice.fish&&M.hasRecording(who,ko)&&S.prefs.autoVoice&&!S.audio.muted&&!M.sound.state.mic&&!M.sound.state.speaking&&['park','friend','cottage'].includes(M.current.split('/')[0]))M.speak(ko,S.prefs.speed,who);
    M.toast(ko+(S.prefs.translations?' · '+T(en,zh):''))
  }
  M.sleepControl=()=>`<div class="actions">${btn('nap','',T('Nap time','小睡一下'),'btn outline')}<label><input type="checkbox" data-change="auto-sleep" ${P().autoSleep?'checked':''}> ${T('Sleep after 5 idle minutes','閒置五分鐘後小睡')}</label></div>`;
