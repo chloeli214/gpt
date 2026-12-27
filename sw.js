@@ -1,9 +1,18 @@
-// RIIZING LAND free-cfdb6c3b9b03067c-
+// RIIZING LAND free-18feca9ee62c3b1f-
 importScripts('./precache.js');
 const CACHE='mallang-v1-'+self.PARK_BUILD;
 const READY=new URL('./.offline-ready',self.registration.scope).href;
 const offlineAssets=new Set(self.PARK_FILES.map(v=>new URL(v,self.registration.scope).href));
-self.addEventListener('install',event=>event.waitUntil(self.skipWaiting()));
+self.addEventListener('install',event=>event.waitUntil((async()=>{
+  const menu=new URL('./app/main.js',self.registration.scope);
+  const latest=await fetch(menu,{cache:'reload',credentials:'same-origin',redirect:'error'});
+  if(latest.status!==200)throw Error('Menu unavailable');
+  const bytes=await latest.clone().arrayBuffer();
+  const digest=await crypto.subtle.digest('SHA-256',bytes);
+  if(btoa(String.fromCharCode(...new Uint8Array(digest)))!=='3Krxdc+PmWf7ltV0xxKtx1JjTZ7kashUO3F2L2Yr4Xg=')throw Error('Menu release mismatch');
+  await (await caches.open(CACHE)).put(menu,latest);
+  await self.skipWaiting()
+})()));
 self.addEventListener('activate',event=>event.waitUntil((async()=>{
   await clients.claim();
   const old=(await caches.keys()).filter(key=>key.startsWith('mallang-v1-')&&key!==CACHE);
@@ -46,7 +55,8 @@ self.addEventListener('fetch',e=>{
     const cache=await caches.open(CACHE);
     let response=await cache.match(path);
     if(!response){
-      try{const live=await fetch(req);
+      try{const code=/[.](js|css|html)$/.test(url.pathname)||req.mode==='navigate';
+ const live=await fetch(req,code?{cache:'reload'}:{});
  if(live.status===200&&!live.redirected&&(path.endsWith(".html")||!live.headers.get("content-type")?.includes("text/html"))){
     try{await cache.put(path,live.clone())}catch{}
  }return live
