@@ -115,10 +115,4 @@ await change('app/fish.js','/*saved-pairs*/[]',()=>JSON.stringify(saved));
 await change('app/cards.js','const mark=(w,stage)=>','const mark=M.rateStudyWord=(w,stage)=>');
 await change('app/course-map.js',"${btn('go','levels'",()=>"${btn('go','studyroom',T('Study room','自習室'),'btn primary')}${btn('go','levels'");
 await change('app/lookup.js',"['trail','levels'","['studyroom','wordlens','retrylab','sixroom','sixchat','textschool','tales','shadowlab','messages','briize','trail','levels'");
-await change('app/main.js','M.afterShortcuts(route);',`if(!setup){
-      const target=app.querySelector('main .backbar,main .rl-bar');
-      if(target)target.insertAdjacentHTML('beforeend',M.lensButton())
-    }
-    M.afterShortcuts(route);`);
-
 await change('app/sound.js',"'next-track','speak',","'next-track','chat-voice','speak',");

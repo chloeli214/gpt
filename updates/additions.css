@@ -302,9 +302,7 @@
 .ls-box audio{display:block;width:100%;margin:10px 0}
 .ls-box [lang=ko]{font-size:1.14em}
 .ls-box button{max-width:100%;white-space:normal;overflow-wrap:anywhere}
-.ls-lens main{cursor:help}
-.backbar:has([data-act=ls-lens]){flex-wrap:wrap}
-[data-act=ls-lens][aria-pressed=true],.ls-lens [data-act=ls-lens]{background:#c7eddb;color:#374c42}
+main .backbar{flex-wrap:wrap}
 
 .fish-panel [data-act=fish-download]{margin-top:.65rem;max-width:100%;height:auto;white-space:normal}
 .fish-offline:empty{display:none}

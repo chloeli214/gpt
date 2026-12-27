@@ -33,12 +33,19 @@ const server=spawn(process.execPath,['offline.mjs',String(port)],{
  };
  const go=v=>p.evaluate(x=>ML.go(x),v),click=(act,v)=>p.locator('[data-act="'+act+'"]'+(v!==undefined?'[data-v="'+v+'"]':'')).first().click();
  await p.goto(base);await login();await go('park');
+ const noLens=async()=>{
+   assert.equal(await p.locator('[data-act=ls-lens]').count(),0);
+   assert.equal(await p.getByRole('button',{name:/Word lens|單字鏡/i}).count(),0);
+ };
+ await noLens();await click('lang');await noLens();await click('lang');
+ await p.locator('.daily-ko strong').first().tap();
+ await p.waitForSelector('#drawer[open] .term-meaning');await p.keyboard.press('Escape');
  await click('go','studyroom');await click('minutes',20);
  assert.equal(await p.evaluate(()=>ML.S.profile.minutes),20);
  for(const width of [320,390,820,1360]){
    await p.setViewportSize({width,height:840});
    for(const route of ['studyroom','shadowlab','retrylab','textschool','tales','recall','mockexam','wordlens','sixroom','sixchat','cottage','trail']){
-     await go(route);
+     await go(route);await noLens();
      assert.equal(await p.evaluate(()=>ML.current),route);
      const overflow=await p.evaluate(()=>document.documentElement.scrollWidth-innerWidth);
      assert(overflow<=1,route+' overflow '+overflow+' at '+width);
@@ -48,9 +55,17 @@ const server=spawn(process.execPath,['offline.mjs',String(port)],{
  console.log('12 routes at four widths');
  await p.setViewportSize({width:390,height:840});
  await click('go','studyroom');
- await go('wordlens');await p.locator('main .term-link').first().click();await p.waitForSelector('#drawer[open]');await p.keyboard.press('Escape');
- await go('textschool');await click('ls-lens');await click('ls-txt',0);await p.waitForSelector('#drawer[open]');await p.keyboard.press('Escape');await click('ls-lens');
- await click('ls-txt',0);await click('ls-txt','next');
+ await go('wordlens');await p.locator('main .term-link').first().tap();
+ assert.match(await p.locator('#drawer[open] .term-meaning').innerText(),/tomorrow/);await p.keyboard.press('Escape');
+ await go('textschool');await click('ls-txt',0);
+ assert.equal(await p.locator('#drawer[open]').count(),0);await click('ls-txt','next');
+ await go('match');await noLens();
+ await click('peek-words');await p.locator('.match-word .term-link').first().tap();
+ await p.waitForSelector('#drawer[open]');await p.keyboard.press('Escape');
+ assert.equal(await p.locator('.match-word[aria-pressed=true]').count(),0);
+ await click('peek-words');await p.locator('.match-word .term-link').first().tap();
+ assert.equal(await p.locator('.match-word[aria-pressed=true]').count(),1);
+ console.log('Word Lens removed, word cards, translation and answer buttons passed');
  await go('tales');for(const book of [0,1]){await click('ls-book',book);await click('ls-turn',0);await click('ls-turn',1)}
  await go('mockexam');for(const [i,answers] of [[0,[1,0,2,3,0]],[1,[1,0,2,1,3]]]){
    await click('ls-test',i);for(const n of answers)await click('ls-answer',n);await p.waitForSelector('text=5 / 5')

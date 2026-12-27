@@ -16,7 +16,7 @@ try{
  await poll(()=>window.ML?.go);
  if(one('.setup-bar [data-v=park]'))one('.setup-bar [data-v=park]').click();
  say('pass opened');const routes=['park','studyroom','cards','sixroom','messages','drive','cottage'];
- for(const id of routes){ML.go(id);check(ML.current===id,'route '+id)}
+ for(const id of routes){ML.go(id);check(ML.current===id,'route '+id);check(!one('[data-act=ls-lens]'),'lens '+id)}
  check(!ML.routes.phone&&!one('[data-v=phone]'),'old menu');
  const answer=await ML.dictionaryAnswer('금붕어 是什麼意思？');
  check(answer?.card?.zh==='金魚','wordbook');

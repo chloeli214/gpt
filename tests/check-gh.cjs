@@ -37,6 +37,14 @@ const root='https://chloeli214.github.io/gpt/';
   if(await p.locator('.setup-bar').count())await p.click('.setup-bar [data-v=park]');
   await p.evaluate(()=>ML.go('park'));
   assert.equal(files.size,0,'no speculative transfers');
+  for(const lang of ['en','zh']){
+   await p.evaluate(v=>ML.actions.lang(v),lang);
+   assert.equal(await p.locator('[data-act=ls-lens],[data-v=phone]').count(),0);
+   assert.equal(await p.getByRole('button',{name:/Word lens|單字鏡/i}).count(),0);
+   assert.equal(await p.locator('.rl-bar [data-act=go]').count(),3);
+  }
+  await p.evaluate(()=>ML.actions.lang('en'));
+  console.log('Park shortcuts verified in English and Traditional Chinese');
   const check=await p.evaluate(async()=>{
    const unique=new Set(),pairs=new Set(),ids=new Set(),clips=new Set();
    const read=async(role,text)=>{
@@ -62,7 +70,8 @@ const root='https://chloeli214.github.io/gpt/';
   assert.deepEqual(check.slice(0,3),[1,1,2]);
   console.log('First conversation and six introductions decoded from GitHub Pages',check,files.size);
   for(const v of ['studyroom','cards','patterns','sixroom','cottage','circle','sync','drive','messages']){
-   await p.evaluate(v=>ML.go(v),v);assert.equal(await p.evaluate(()=>ML.current),v)
+   await p.evaluate(v=>ML.go(v),v);assert.equal(await p.evaluate(()=>ML.current),v);
+   assert.equal(await p.locator('[data-act=ls-lens]').count(),0)
   }
   assert.equal(await p.evaluate(()=>!!ML.routes.phone),false);
   const result=await p.evaluate(async()=>{
