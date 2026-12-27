@@ -1,40 +1,44 @@
-name: Publish RIIZING LAND free edition
+name: Verify RIIZING LAND static release
 on:
   push:
     branches: [riizing-free]
-    paths: ['free-publish.txt']
+    paths: ['.github/workflows/riizing-free.yml']
 permissions: {}
-concurrency:
-  group: riizing-free-pages
-  cancel-in-progress: false
 jobs:
-  build:
-    if: github.repository == 'chloeli214/gpt' && github.event.repository.private == false
+  verify:
+    if: github.repository == 'chloeli214/gpt' && github.event.repository.private == false && github.event.before == 'da6b4fc741f03237653201e841886c5d0d000414'
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 10
     permissions:
-      contents: read
+      actions: read
+      contents: write
     steps:
-      - uses: actions/checkout@v6
+      - name: Check out only the published entrance
+        uses: actions/checkout@v6
         with:
-          persist-credentials: false
-      - name: Prepare verified course files and existing recordings
-        run: node free.mjs
-      - uses: actions/upload-pages-artifact@v4
+          ref: gh-pages
+          path: entrance
+      - name: Read the existing static build
+        uses: actions/download-artifact@v8
         with:
-          path: public
-          retention-days: 1
-  publish:
-    needs: build
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    runs-on: ubuntu-latest
-    timeout-minutes: 8
-    permissions:
-      pages: write
-      id-token: write
-    steps:
-      - name: Publish static files only
-        id: deployment
-        uses: actions/deploy-pages@v4
+          name: github-pages
+          path: bundle
+          run-id: 52068201823
+          github-token: ${{ github.token }}
+      - name: Verify all deployed bytes before staging a new branch
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git -C entrance rev-parse HEAD)" = "1b486902efe613208f68d011230cddc030c5c260"
+          mkdir candidate
+          tar --extract --file=bundle/artifact.tar --directory=candidate --no-same-owner
+          touch candidate/.nojekyll
+          cd entrance
+          export GIT_WORK_TREE="$GITHUB_WORKSPACE/candidate"
+          git -c core.autocrlf=false add -f --all
+          tree=$(git write-tree)
+          echo "Static tree $tree"
+          test "$tree" = "ff7d824b62df4053f4acef36e5c2a837ff71e316"
+          commit=$(git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit-tree "$tree" -p HEAD -m "Stage the verified RIIZING LAND course and saved voices")
+          echo "Verified commit $commit"
+          git push origin "$commit:refs/heads/riizing-static"
