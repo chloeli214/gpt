@@ -71,9 +71,23 @@ await edit('index.html','<meta charset="utf-8">','<meta charset="utf-8">\n<meta 
 await edit('manifest.webmanifest','"start_url": "./index.html"','"start_url": "./"');
 await edit('manifest.webmanifest','"short_name": "RIIZING LAND"','"short_name": "RIIZING Free"');
 await put('robots.txt','User-agent: *\nDisallow: /\n');
+// The browser may still have the previous menu in its HTTP cache. Pin the
+// correct entry before taking over, even for pages using a cached index.
+const menuDigest=createHash('sha256').update(await read('app/main.js')).digest('base64');
+await edit('sw.js','event.waitUntil(self.skipWaiting())',`event.waitUntil((async()=>{
+  const menu=new URL('./app/main.js',self.registration.scope);
+  const latest=await fetch(menu,{cache:'reload',credentials:'same-origin',redirect:'error'});
+  if(latest.status!==200)throw Error('Menu unavailable');
+  const bytes=await latest.clone().arrayBuffer();
+  const digest=await crypto.subtle.digest('SHA-256',bytes);
+  if(btoa(String.fromCharCode(...new Uint8Array(digest)))!=='${menuDigest}')throw Error('Menu release mismatch');
+  await (await caches.open(CACHE)).put(menu,latest);
+  await self.skipWaiting()
+})())`);
 // Cache successful visits to published assets. Never cache private data, redirects or error pages.
 await edit('sw.js','try{return await fetch(req)}catch{response=await caches.match(path)}',[
- 'try{const live=await fetch(req);',
+  "try{const code=/[.](js|css|html)$/.test(url.pathname)||req.mode==='navigate';",
+ " const live=await fetch(req,code?{cache:'reload'}:{});",
  ' if(live.status===200&&!live.redirected&&(path.endsWith(".html")||!live.headers.get("content-type")?.includes("text/html"))){',
  '    try{await cache.put(path,live.clone())}catch{}',
  ' }return live',
