@@ -1,4 +1,4 @@
-self.PARK_BUILD = "free-378c665ebd120b53-2328b87f39ed";
+self.PARK_BUILD = "free-cfdb6c3b9b03067c-2328b87f39ed";
 self.PARK_FILES = [
   "./wordbook/NOTICE.txt",
   "./wordbook/ko0.json",

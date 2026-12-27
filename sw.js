@@ -1,4 +1,4 @@
-// RIIZING LAND free-378c665ebd120b53-
+// RIIZING LAND free-cfdb6c3b9b03067c-
 importScripts('./precache.js');
 const CACHE='mallang-v1-'+self.PARK_BUILD;
 const READY=new URL('./.offline-ready',self.registration.scope).href;

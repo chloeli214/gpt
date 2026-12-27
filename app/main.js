@@ -329,7 +329,7 @@
      box(T('Saved misses','已記錄錯誤'),list.length?row(list.map(([q],i)=>b('ls-drill',i,h(q))).join('')):T('Missed lesson questions and difficult cards will appear here.','答錯的課堂問題及困難單字會在這裡出現。')))
  });
  M.route('wordlens',()=>page(T('Tap to translate','點按翻譯'),box(T('Try a word below','點按下方詞語'),
- '<p lang="ko">내일 여행을 가서 설레요.</p><p lang="ko">오늘은 괜찮아요?</p><p>'+T('Tap Korean in reading text or turn on the lens and tap a word in a button. Turn it off to use buttons normally.','點按韓文內文，或開啟放大鏡點按按鈕內的韓語。關閉後即可正常使用按鈕。')+'</p>'+go('dictionary',T('Dictionary','字典')))));
+ '<p lang="ko">내일 여행을 가서 설레요.</p><p lang="ko">오늘은 괜찮아요?</p><p>'+T('Tap an underlined Korean word to see its meaning or hear it aloud.','點按有底線的韓文單字，查看意思或聆聽發音。')+'</p>'+go('dictionary',T('Dictionary','字典')))));
  const originalLookup=M.lookup;
  const gloss=new Map([
    ['비가','비','rain','雨','가 · subject','가 · 主語'],
@@ -352,19 +352,6 @@
    const [lemma,en,zh,a,b]=gloss.get(ko);
    return {ko,lemma,en,zh,note:{en:a,zh:b},level:context.level,group:context.group,example:{ko:context.sentence||ko}}
  };
- let lens=false;
- M.on('ls-lens',(_,el)=>{lens=!lens;el.setAttribute('aria-pressed',lens);document.body.classList.toggle('ls-lens',lens)});
- document.addEventListener('click',e=>{
-   if(!lens||!e.target.closest('main')||e.target.closest('input,select,textarea,.term-link'))return;
-   const pos=document.caretPositionFromPoint?.(e.clientX,e.clientY),r=pos||document.caretRangeFromPoint?.(e.clientX,e.clientY);
-   const n=pos?.offsetNode||r?.startContainer,i=pos?.offset??r?.startOffset;
-   if(n?.nodeType!==3||!e.target.contains(n))return;
-   for(const hit of n.data.matchAll(/[가-힣ㄱ-ㅎㅏ-ㅣ]+/g))if(hit.index<=i&&hit.index+hit[0].length>=i){
-     e.preventDefault();e.stopImmediatePropagation();M.lookupPopup(hit[0],n.data.slice(0,800));return
-   }
- },true);
- M.lensButton=()=>b('ls-lens','',T('Word lens','單字鏡')).replace('<button ','<button aria-pressed="'+lens+'" ');
-
  const texts=[
  ['친구: 지금 어디야?', '나 거의 다 왔어 ㅎㅎ|도착할 예정입니다',0,'A close friend asks where you are. ㅎㅎ softens a casual update.','好友問你在哪裡。ㅎㅎ 讓回答更輕鬆。'],
  ['교수님: 내일 두 시에 오세요.', 'ㅇㅋ|네, 내일 뵙겠습니다.',1,'Reply to a professor politely. ㅇㅋ means OK among friends.','回覆教授時用敬語。ㅇㅋ 是朋友間的 OK。'],
@@ -645,10 +632,6 @@
     const render=M.routes[route]||M.routes.park;
     app.innerHTML=(setup?'':header())+M.musicBar()+render(arg);
     if(!S.prefs.motion){const layer=app.querySelector('mallang-scenery');if(layer){layer.setAttribute('paused','');layer.sync?.()}}
-    if(!setup){
-      const target=app.querySelector('main .backbar,main .rl-bar');
-      if(target)target.insertAdjacentHTML('beforeend',M.lensButton())
-    }
     M.afterShortcuts(route);M.afterLife?.(route,arg);M.readAlong?.(app,route);M.floatTutor?.();M.sound.sync();M.afterExtras(route);M.warmVoices?.();
     if(route==='park'){
       M.afterMap();const map=app.querySelector('.map-scroll');if(map){map.scrollLeft=scrollX??(map.scrollWidth-map.clientWidth)/2;map.scrollTop=scrollY??0}
