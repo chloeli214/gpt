@@ -3,9 +3,9 @@ import {readFile,writeFile,mkdir} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
 import {setTimeout as delay} from 'node:timers/promises';
 const clips=JSON.parse(await readFile('saved-voices.json','utf8'));
-const proof=(await readFile('free-voices.txt','ascii')).trim().split('\n');
+export const proof=(await readFile('free-voices.txt','ascii')).trim().split('\n');
 const hash=(data,format='hex')=>createHash('sha256').update(data).digest(format);
-if(clips.length!==proof.length||proof.filter(x=>x!=='-').length!==2204)throw Error('Unexpected recording inventory');
+if(clips.length!==proof.length||proof.filter(x=>x!=='-').length!==2205)throw Error('Unexpected recording inventory');
 const root='https://mallang-land-korean-park.lichloe214.chatgpt.site/api/recordings/';
 const jobs=[];
 for(const [i,[role,text]] of clips.entries()){
@@ -43,4 +43,4 @@ async function worker(){
 }
 await Promise.all(Array.from({length:6},worker));
 console.log('Verified recordings',saved.size,'unavailable',miss);
-if(!saved.size)throw Error('No published voices available');
+if(miss||saved.size!==2205)throw Error('Incomplete recording set');

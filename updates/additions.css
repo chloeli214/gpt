@@ -191,10 +191,10 @@
 .circle-page .paper-form input{min-width:0;max-width:100%}
 .circle-page[aria-busy="true"]{opacity:.78;cursor:progress}
 
-/* Pocket phone and park outings */
-.rl-bar,.rl-clock,.rl-widget,.rl-chat,.rl-pair{display:flex;align-items:center;justify-content:space-between;gap:10px}
+/* Park shortcuts and outings */
+.rl-bar,.rl-chat,.rl-pair{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .rl-bar{margin:0 0 14px;flex-wrap:wrap;justify-content:flex-start}
-.rl-bar button,.rl-next,.rl-app,.rl-cast-btn,.rl-widget,.rl-egg{font:inherit;font-weight:750;border:0;background:none;color:#674a43;cursor:pointer}
+.rl-bar button,.rl-next,.rl-cast-btn,.rl-egg{font:inherit;font-weight:750;border:0;background:none;color:#674a43;cursor:pointer}
 .rl-bar button,.rl-next{border-radius:24px;padding:9px 15px;line-height:1.35}
 .rl-bar button{background:#fff9ec;border:2px solid #efd5ba;box-shadow:0 3px #ecd6c0}
 .rl-bar .rl-call{background:#ffdbca;border-color:#eca887}
@@ -207,15 +207,10 @@
 .rl-night{background:#f2e5eb!important;--paper:#f8edeb}
 .rl-night .panel,.rl-night .app-header{background:#fff2e0}
 .rl-night .map-plane{filter:brightness(.89) saturate(.84)}
-.rl-device{width:min(100%,480px);margin:10px auto 26px;border:10px solid var(--case);box-shadow:0 0 0 2px #c9907c,0 9px 0 #c9907c55,0 20px 35px #8c583218;border-radius:50px;background:radial-gradient(#fff8 1px,transparent 2px) 0 0/18px 18px,linear-gradient(var(--paper),#fff8e9 85%);padding:16px clamp(11px,4vw,26px)}
-.rl-clock{font-size:12px;margin:0 6px 13px;font-weight:bold;color:#65483c}
-.rl-widget,.rl-chat,.rl-inbox,.rl-letter{width:100%;border:2px solid #efd2bc;border-radius:24px;background:#fffaf1;padding:14px;text-align:left;color:#62443a;line-height:1.55;box-shadow:0 4px #bd8e6825}
-.rl-widget{justify-content:flex-start;gap:20px}
-.rl-widget img,.rl-chat img{width:24%;max-width:92px}
-.rl-apps,.rl-cast{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 6px;margin:20px 0}
-.rl-app,.rl-cast-btn{min-width:0;font-size:14px;line-height:1.25;padding:3px;overflow-wrap:anywhere}
-.rl-app span{display:grid;place-items:center;margin:0 auto 8px;aspect-ratio:1;width:min(70px,90%);font-size:32px;border-radius:var(--radius);border:3px solid #fff9ec;box-shadow:0 4px #b9795844,inset 0 -6px #ffffff50}
-.rl-inbox button{display:block;width:100%;text-align:left;border-top:1px dashed #dcc3a6;padding-inline:0}
+.rl-chat,.rl-letter{width:100%;border:2px solid #efd2bc;border-radius:24px;background:#fffaf1;padding:14px;text-align:left;color:#62443a;line-height:1.55;box-shadow:0 4px #bd8e6825}
+.rl-chat img{width:24%;max-width:92px}
+.rl-cast{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 6px;margin:20px 0}
+.rl-cast-btn{min-width:0;font-size:14px;line-height:1.25;padding:3px;overflow-wrap:anywhere}
 .rl-social{border-block:1px dashed #dcbeac;margin:14px 0;padding-bottom:10px}
 .rl-social .actions,.rl-social .btn{white-space:normal;max-width:100%}
 .rl-chat,.rl-letter{margin:14px 0;box-shadow:none}
@@ -261,7 +256,7 @@
 .rl-view-3 [data-piece="window"] img{filter:brightness(.65) hue-rotate(35deg)}
 .rl-lit{box-shadow:inset 0 0 36px #ffad38}
 .rl-lit [data-piece*="lamp"] img,.rl-lit [data-piece*="light"] img{filter:drop-shadow(0 0 13px #ffb400)}
-@media(max-width:540px){.rl-bar{gap:5px}.rl-bar button{font-size:13px;padding:8px 9px}.rl-device{border-width:7px;border-radius:35px}.rl-clock{font-size:10px}.rl-app{font-size:12px}.rl-chat{padding:9px}.rl-chat img{width:19%}.rl-chat .btn{min-width:36px;padding:5px}}
+@media(max-width:540px){.rl-bar{gap:5px}.rl-bar button{font-size:13px;padding:8px 9px}.rl-chat{padding:9px}.rl-chat img{width:19%}.rl-chat .btn{min-width:36px;padding:5px}}
 .rl-hello{display:flex;align-items:center;gap:10px;background:#fff3d8;padding:6px 14px;border:2px dashed #d39279;border-radius:22px;margin:10px auto;color:#673c34;font:inherit;cursor:pointer}
 .rl-hello img{width:52px}
 .rl-room-2 .ceiling-trim,.rl-room-2 .skirting{display:none}
@@ -275,10 +270,8 @@
 .rl-chat.type-4{font-weight:650}
 .rl-social details{border-radius:15px;background:#fff7eb;padding:2px 12px}
 .rl-social details[open]{padding-bottom:12px}
-.rl-device .rl-inbox .rl-next{padding-block:10px}
 .rl-chat .btn{font-size:22px}
 .rl-page .paper-form input{box-sizing:border-box}
-.rl-device .rl-app:focus-visible span,.rl-device .rl-app:hover span{outline:3px dashed #ad6968;outline-offset:2px}
 
 /* Study room and companion letters */
 .ls,.ls-box,.ls-grid,.ls-tile span,.ls-bubble>div{min-width:0;overflow-wrap:anywhere}
@@ -312,3 +305,9 @@
 .ls-lens main{cursor:help}
 .backbar:has([data-act=ls-lens]){flex-wrap:wrap}
 [data-act=ls-lens][aria-pressed=true],.ls-lens [data-act=ls-lens]{background:#c7eddb;color:#374c42}
+
+.fish-panel [data-act=fish-download]{margin-top:.65rem;max-width:100%;height:auto;white-space:normal}
+.fish-offline:empty{display:none}
+.fish-offline{font-variant-numeric:tabular-nums;color:#315d55}
+.pocket-reply a[href$="/NOTICE.txt"]{display:block;color:#625048;overflow-wrap:anywhere;padding:7px 0}
+.rl-page .btn .rl-reader{font-size:.8rem;color:#6e534d;font-weight:600;line-height:1.25}

@@ -29,7 +29,7 @@
  M.on('voices',()=>{
    const voices=system(),names=captions(),cloud=roles.filter(can);
    const pick=(id,i)=>select(id,names[id],config[id]||'',[['',T('Automatic','自動')],...voices.map(v=>[v.name,v.name+' · '+T('Device','裝置')])]);
-   M.drawer(T('Korean voices','韓語聲線'),`${M.fishPanel()}<p>${T('Offline fallback uses Yuna clips and installed Korean speech. A single installed voice may be shared. Device voices vary in quality and may need a connection.','離線備援使用 Yuna 錄音和裝置韓語語音。若只有一個聲線，角色會共用。品質依裝置而異，部分聲線需要連線。')}</p>
+   M.drawer(T('Korean voices','韓語聲線'),`${M.fishPanel()}<p>${T('Learning audio uses the subject tutor first. If another character recorded the same study line, you’ll hear that recording. Local reading uses course audio or a Korean voice from your device.','學習時先播放科目老師的錄音，若只有其他角色錄製同一句教材，則會播放該角色的錄音。本機朗讀使用教材音訊或裝置的韓語語音。')}</p>
     ${cloud.length?`<p>${T('External speech sends each spoken line to the provider configured on your computer.','外部語音會將每次朗讀的內容傳給電腦設定的服務商。')}</p>${select('engine',T('Speech service','語音服務'),config.engine||'local',[['local',T('Local fallback','本機備援')],['cloud',T('External · ','外部 · ')+cloud.map(id=>names[id]).join(' / ')]])}`:''}
     ${select('general',T('Learning voice','教材聲線'),config.general||'companion',[['companion',T('Subject tutor • companion elsewhere','科目老師・其他使用同行夥伴')],['default',T('Yuna clips first','優先播放 Yuna')],...roles.slice(0,2).filter(k=>can(k)||voices.length).map(k=>[k,names[k]+' · '+T('when assigned','依指定聲線')])])}
     ${select('speed',T('Playback speed','播放速度'),S.prefs.speed,[[.75,T('Slow','慢速')],[1,T('Normal','正常')],[1.1,T('Native pace','自然語速')],...[.6,.9,1.25].map(x=>[x,x+'×'])])}
@@ -46,7 +46,7 @@
    else if(el.name==='speed')S.prefs.speed=Number(el.value);else config[el.name]=el.value;
    M.stopAudio();M.save()
  };
- M.on('test-voice',id=>M.speak(M.introduction(roles.indexOf(id)<2?S.profile.friend:id).full.ko,S.prefs.speed,id));
+ M.on('test-voice',id=>M.speak(M.introduction(roles.indexOf(id)<2?S.profile.friend:id).full.ko,S.prefs.speed,id,false,{local:true}));
  M.voiceLines=a=>a.card&&!a.live?[...new Set([a.card.ko==='ㄱㅊ'?'괜찮아':a.card.ko,a.card.example.ko].filter(Boolean))]:a.read;
  const device=id=>{
    const voices=system();
@@ -59,7 +59,7 @@
    if(chat&&!chat.local)return config.fish&&M.hasRecording(id,text)?M.fishAudio(text,id,signal,false):null;
    if(!chat&&(preview||config.fish)&&Object.hasOwn(MALLANG_FISH,id)){
      const src=await M.fishAudio(text,id,signal,preview);
-     if(src||(preview&&!M.hasRecording(id,text))||signal.aborted)return src
+     if(src||preview||M.hasRecording(id,text)||signal.aborted)return src
    }else if(!chat&&config.engine==='cloud'&&navigator.onLine&&can(role)){
      try{
        const res=await fetch('./api/voice',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({role,text}),signal:AbortSignal.any([signal,AbortSignal.timeout(22000)])});
@@ -68,7 +68,11 @@
      }catch{if(!signal.aborted)M.toast(T('External speech unavailable. Using fallback.','外部語音暫時無法使用，改用備援。'))}
    }
    const preferred=role&&(config[role]||id)&&device(role);
-   return clip&&!preferred?'./assets/audio/'+clip:null
+   if(clip&&!preferred){
+     if(config.fish&&M.followCompanion()&&!chat?.local)M.toast(T('Course audio · no character recording','教材朗讀 · 未有角色錄音'));
+     return './assets/audio/'+clip
+   }
+   return null
  };
  system()
 })();

@@ -64,7 +64,7 @@ const root='http://127.0.0.1:'+port+'/';
   });
   assert.deepEqual(check.slice(0,3),[36,15,6]);
   console.log('36 conversations, 108 lines, 15 pairs and six introductions decoded',check,files.size);
-  for(const v of ['circle','sync','drive','phone'])await p.evaluate(v=>ML.go(v),v);
+  for(const v of ['circle','sync','drive','messages'])await p.evaluate(v=>ML.go(v),v);
   assert(await p.evaluate(()=>!ML.aiReady&&!ML.mascotReady&&!ML.voiceOwner&&!ML.queueStudySync));
   await p.evaluate(()=>ML.actions.preferences());
   assert.equal(await p.locator('#drawer [data-act=import-file]').count(),1);

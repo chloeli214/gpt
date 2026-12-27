@@ -11,7 +11,7 @@
   function socialReply(f){
     if(note)return note;
     const history=S.history.slice().reverse().find(r=>r.companion===f.id&&r.day===M.day());
-    if(M.isBirthday()&&S.world.season!=='off')return C.line('생일 축하해! 함께 놀자!','Happy birthday! Let’s play!','生日快樂！一起玩吧！');
+    if(M.isBirthday()&&S.world.season!=='off')return C.line('생일 축하해! 오늘은 네가 좋아하는 걸 잔뜩 하자.','Happy birthday! Let’s do all your favourite things.','生日快樂！今天一起做你喜歡的事吧！');
     return f.lines[history?(history.total&&history.score/history.total<.6?3:2):0]
   }
   const acts=()=>[
@@ -43,7 +43,7 @@
     const line=socialReply(f);
     return `<main id="main" class="shell narrow">${M.backbar()}<section class="panel companion-hero tint-${f.tint}">
       <button class="companion-portrait" data-act="social" data-v="pet" aria-label="${T('Pet','摸摸')} ${h(M.name(id))}">${art(id,mood||M.getPose(id))}${bonus?`<span class="social-bonus">${icon('heart')}${bonus}</span>`:''}</button>
-      <div>${M.chip(L(f.role))}<h1>${h(M.name(id))}</h1><div class="friend-says" aria-live="polite">${M.line(line,{audio:false})}${M.iconBtn('friend-voice',id+'|'+line.ko,T('Replay','重播'),'speaker','sound-btn')}</div>${M.friendMeter(id)}
+      <div>${M.chip(L(f.role))}<h1>${h(M.name(id))}</h1><div class="friend-says" aria-live="polite">${M.line(line,{audio:false})}${line.spoken?M.line(line.spoken,{audio:false}):''}${M.iconBtn('friend-voice',id+'|'+(line.spoken||line).ko,T('Replay','重播'),'speaker','sound-btn')}</div>${M.friendMeter(id)}
       <div class="actions">${active?M.chip(icon('heart')+T('My companion','我的夥伴'),'mint'):btn('choose-friend',id,M.hasFriend(id)?T('Choose companion','選為夥伴'):M.lockLine(id),'btn primary','heart')}${btn('go','place/'+f.place,L(M.place(f.place)),'text-btn',M.place(f.place).icon)}</div></div></section>
       <div class="segmented topics">${[['visit','Visit','相處'],['album','Collection','收藏冊']].map(([k,en,zh])=>`<button data-act="friend-tab" data-v="${k}" aria-pressed="${pageTab===k}">${T(en,zh)}</button>`).join('')}</div>
       ${pageTab==='visit'?companionBody(f)+M.friendProfile(f):collection(f)}
@@ -70,15 +70,21 @@
   M.thanksLines=thanks.map(l=>l.ko);
   function thank(pose,line,points){
     const id=friend().id;
-    react(pose,line,points);
-    if(!S.audio.muted&&S.audio.mascot&&M.characterLevel(id)&&!M.sound.state.mic)M.speak(line.ko,S.prefs.speed,id)
+    // Retain the written thank-you. Show the exact spoken response next to its replay control.
+    const spoken=M.hasRecording(id,line.ko)?line:({
+      bear:C.line('고마워.','Thank you.','謝謝。'),
+      stone:C.line('고마워요','Thank you.','謝謝你。'),
+      cat:C.line('오늘도 와 줘서 고마워요.','Thanks for visiting again today.','謝謝你今天又來。')
+    })[id]||C.line('오늘도 최고였어! 내일도 같이 놀자!','You were great today! Let’s play again tomorrow!','今天也好棒！明天再一起玩吧！');
+    react(pose,spoken===line?line:{...line,spoken},points);
+    if(!S.audio.muted&&S.audio.mascot&&M.characterLevel(id)&&!M.sound.state.mic)M.speak(spoken.ko,S.prefs.speed,id)
   }
   M.on('social',key=>{
     const f=friend(),id=f.id,b=M.bond(id),tier=M.friendship(id);M.interact(id,key);
     if(key==='pet')return thank('happy',playerLine(),M.point(id,'pet',1));
     if(key==='feed')return thank('eat',snack,M.point(id,'feed',1));
     if(key==='gift')return M.drawer(T('Pick a gift','挑一份禮物'),`<p>${T('Free to give. Their favourite earns 3 friendship points, other gifts earn 1. Only the first gift each day counts.','贈送免費。最愛的禮物加三點好感，其他禮物加一點。每天只有第一份計分。')}</p><div class="gift-options">${M.favourites.map(v=>btn('give',v.id,M.sticker(v.id)+L(v)+(v===f.favourite?icon('heart'):''),'gift-button')).join('')}</div>`);
-    if(key==='text')return M.drawer(h(M.name(id)),`<div class="friend-response">${art(id,'face')}<div>${M.line(socialReply(f),{friend:id})}</div></div><div class="bubble mine">${M.line(C.line('오늘 뭐 할까?','What shall we do today?','今天做什麼好呢？'),{audio:false})}</div><div class="bubble">${M.line(C.line('우리 같이 연습하자!','Let’s practise together!','我們一起練習吧！'),{friend:id})}</div>${btn('social','study',T('Study together','一起學習'),'btn primary','book')}`);
+    if(key==='text')return M.drawer(h(M.name(id)),`<div class="friend-response">${art(id,'face')}<div>${M.line(socialReply(f),{friend:id})}</div></div><div class="bubble mine">${M.line(C.line('오늘 뭐 할까?','What shall we do today?','今天做什麼好呢？'),{audio:false})}</div><div class="bubble">${M.line(C.line('오늘의 미션이 남아 있어. 같이 할까?','There’s a mission left today. Shall we do it together?','今天還有任務，要一起做嗎？'),{friend:id})}</div>${btn('social','study',T('Study together','一起學習'),'btn primary','book')}`);
     if(key==='letter'){
       const letter=C.letters.find(l=>l.friend===id);if(!S.letters.includes(letter.id))S.letters.push(letter.id);M.save();
       return M.drawer(T('A letter from ','來自 ')+h(M.name(id)),M.stationery(id)+`<div class="actions">${btn('go','post',T('Write in my diary','寫日記'),'btn outline','mail')}</div>`)

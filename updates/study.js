@@ -13,7 +13,7 @@
  const wrong=()=>[...new Map(S.attempts.filter(a=>!a.ok).map(a=>[a.id,a])).values()].reverse();
  M.route('studyroom',()=>{
    const plan=M.plan(),done=l=>S.history.some(x=>x.id===l.id&&x.day===M.day());
-   return M.phonePage(T('Study room','自習室'),'<div class="ls">'+
+   return M.parkPage(T('Study room','自習室'),'<div class="ls">'+
     box(T('Today’s route','今日路線')+' · '+S.profile.minutes+' '+T('min','分鐘'),
     row([5,10,20,30].map(n=>b('minutes',n,n+' '+T('min','分鐘'),n===S.profile.minutes)).join('')+go('ticket',T('Placement & goals','程度與目標')))+M.revisionSummary(true)+
     plan.map((l,i)=>menu('lesson/'+l.id,M.friends.find(f=>f.type===l.type).id,h(L(l.title)),(done(l)?'✓ ':M.stopMinutes(i)+' · ')+(M.difficulty(l)==='support'?T('Extra support','加強練習'):L(M.themes[l.theme])))).join(''))+

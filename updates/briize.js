@@ -1,6 +1,6 @@
 (()=>{
  'use strict';
- const M=ML,{S,btn,h,T,L,art}=M,p=S.pocket,page=M.phonePage;
+ const M=ML,{S,btn,h,T,L,art}=M,p=S.pocket,page=M.parkPage;
  const go=(r,label)=>btn('go',r,label,'btn outline');
  const words=[
  ['최애','favourite member','最喜歡的成員'],['입덕','becoming a fan','入坑'],['포카','photocard','小卡'],['응원봉','lightstick','應援棒'],
@@ -18,8 +18,13 @@
  ['포카 교환할래요?','Want to trade photocards?','想交換小卡嗎？','포카/photocard/小卡|교환할래요?/would you like to trade?/想交換嗎？','포토 카드를 교환하시겠습니까?','포카 바꿀래?','포카 교환 가능해요?'],
  ['같이 갈까요?','Shall we go together?','一起去嗎？','같이/together/一起|갈까요?/shall we go?/去嗎？','함께 가시겠습니까?','같이 갈까?','같이 갈래?']
  ];
- for(const row of [...words,...phrases])M.phoneRecordings.add(row[0]);
- const t=x=>T(x[1],x[2]),speak=x=>btn('speak',x,'♪ '+x,'btn outline');
+ M.clubTerms=[...words,...phrases].map(([ko,en,zh])=>({ko,en,zh}));
+ const t=x=>T(x[1],x[2]),speak=x=>{
+   const id=M.recordedReader?.(x,M.subjectReader()||S.profile.friend,true);
+   const voice=id&&S.shelf.voice.fish&&M.followCompanion()&&M.hasRecording(id,x);
+   const label=voice?M.name(id):T('Local reading','本機朗讀');
+   return btn('speak',x,'♪ '+h(x)+' <small class="rl-reader">'+h(label)+'</small>','btn outline')
+ };
  const label=i=>[T('Concert tickets','演唱會門票'),T('Fan meeting','見面會'),T('Fan café','粉絲咖啡室')][Math.floor(i/3)];
  const choice=(i,k)=>btn('rl-answer',k,phrases[k][0],'btn outline');
  let index=-1,answer=-1,queue=[],score=0,daily=false;

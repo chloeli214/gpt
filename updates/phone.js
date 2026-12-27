@@ -4,24 +4,21 @@
  const go=(path,title)=>btn('go',path,title,'btn outline');
  const day=()=>M.day(),month=()=>day().slice(0,7),hour=()=>new Date().getHours();
  const tick=()=>Math.floor(Date.now()/3600000),pick=()=>ids[(tick()+2)%6];
- const palettes=['#ffc8b4','#bce5dc','#d9cdf9','#ffd9e8'];
- const tags=['🍑','🍃','☁️','🌷'],weather=()=>p.sky||[1,2,1,3,1,2,4][Math.floor(tick()/4)%7];
+ const weather=()=>p.sky||[1,2,1,3,1,2,4][Math.floor(tick()/4)%7];
  const nowFriend=ids[Math.floor(Math.random()*ids.length)];
  const own=x=>p.wins.includes(x),win=x=>{if(!own(x)){p.wins.push(x);M.save()}};
- M.phonePage=(title,body)=>'<main id="main" class="shell narrow rl-page">'+M.backbar(T('My phone','我的手機'),'phone')+'<h1>'+title+'</h1>'+body+'</main>';
- const page=M.phonePage;
+ M.parkPage=(title,body)=>'<main id="main" class="shell narrow rl-page">'+M.backbar()+'<h1>'+title+'</h1>'+body+'</main>';
+ const page=M.parkPage;
  M.driveUI();M.bindSync();
- const timeGreeting=()=>hour()<6||hour()>=21?['잘 자, 좋은 꿈 꿔!','Good night, sweet dreams!','晚安，做個好夢！']:hour()<12?['좋은 아침! 잘 잤어?','Morning! Did you sleep well?','早安！睡得好嗎？']:['잠깐 같이 걸을래?','Want to walk for a bit?','要一起散步嗎？'];
- const weekOld=()=>!p.lastBackup||Date.parse(day())-Date.parse(p.lastBackup)>=604800000;
+ const timeGreeting=()=>hour()<6||hour()>=21?['벌써 저녁이네. 무리하지 마.','It’s evening already. Take it easy.','已經晚上了，別太勉強。']:hour()<12?['좋은 아침! 잘 잤어?','Morning! Did you sleep well?','早安！睡得好嗎？']:['어? 다시 왔어? 보고 싶었어!','You’re back! I missed you!','你回來了！好想你！'];
  const weatherIcon=()=>['✨','☀️','🌦️','🍂','❄️'][weather()];
  const path=()=>p.resume.startsWith('lesson/')&&!M.C.lessons.some(l=>'lesson/'+l.id===p.resume)?'ticket':p.resume;
- M.phoneBar=()=>'<div class="rl-bar">'+btn('go','phone','<span>♡</span> '+T('My phone','我的手機')+(M.newMail()?' • '+M.newMail():''),'rl-call')+
-   btn('go',path(),T('Continue learning','繼續學習')+' →','rl-next')+btn('go','outings',weatherIcon()+' '+T('Today','今天'),'rl-next')+'</div>';
- M.phonePhase=()=>{
+ M.parkShortcuts=()=>'<div class="rl-bar">'+btn('go',path(),T('Continue learning','繼續學習')+' →','rl-call')+btn('go','messages',T('Messages','訊息')+(M.newMail()?' · '+M.newMail():''),'rl-next')+btn('go','outings',weatherIcon()+' '+T('Today','今天'),'rl-next')+'</div>';
+ M.parkPhase=()=>{
    document.body.classList.toggle('rl-night',p.night);
    if(/^(lesson\/[^/]+|ticket|cards|review|sound|patterns|grammar|briize|reading|studio|journal|guided|chat)$/.test(M.current))p.resume=M.current
  };
- M.afterPhone=route=>{
+ M.afterShortcuts=route=>{
    if(route==='park'){
      const top=document.querySelector('.rl-bar');
      if(top)top.insertAdjacentHTML('afterend','<div class="ls-welcome">'+(hour()<12||M.isBirthday()?M.sixHello():'')+go('studyroom',T('Study room','自習室'))+go('sixroom',T('We Little RIIZE','夥伴小聚'))+'</div>');
@@ -31,44 +28,18 @@
    if(route==='park'&&Math.random()<.35&&!own('hello-'+day())){
      const el=document.querySelector('.rl-bar');if(el)el.insertAdjacentHTML('afterend',btn('rl-hello',nowFriend,art(nowFriend,'wave')+' '+h(M.name(nowFriend))+' · 잠깐 이야기할까?','rl-hello'))
    }
-   const el=document.querySelector('#rl-count');
-   if(route==='phone'&&el)M.inboxCount().then(a=>{if(a&&el.isConnected)el.textContent=T(a[0]+' requests · '+a[1]+' updates today',a[0]+' 個邀請 · 今天 '+a[1]+' 個動態')}).catch(()=>{if(el.isConnected)el.textContent=T('Friends offline','好友功能離線')})
  };
  const cycle=(key,label)=>btn('rl-cycle',key,label,'btn outline');
- const range={paper:4,rim:4,icons:3,charm:5,ribbon:5,sky:5,window:4,frame:3};
- M.on('rl-cycle',key=>{if(Object.hasOwn(range,key))p[key]=(p[key]+1)%range[key];else if(['lamp','night','rest'].includes(key))p[key]=!p[key];M.render()});
- const apps=[
- ['studyroom','📚','Study room','自習室'],['sixroom','🌙','We Little','夥伴小聚'],['sixchat','💭','Group chat','群聊'],
- ['circle','💌','Friends','好友'],['briize','🧡','BRIIZE','粉絲天地'],['outings','🎡','Outings','遊樂日誌'],
- ['messages','💬','Messages','訊息'],['missions','🎯','Missions','任務'],['memories','🎀','Collect','收藏'],
- ['cottage','🏡','Home','小屋'],['photo','📷','Booth','拍貼'],['album','🌸','Album','相簿'],
- ['mistakes','📓','Mistakes','錯題本'],['sound','🎙️','Pronounce','發音'],['dictionary','📖','Words','單字'],
- ['stats','🗓️','Calendar','日曆'],['drive','🔐','Backup','備份'],['settings','⚙️','Settings','設定']
- ];
- M.on('rl-app',x=>x==='settings'?M.actions.preferences():M.go(x));
- M.route('phone',()=>{
-   const g=timeGreeting();
-   return '<main class="shell narrow rl-page" id="main">'+M.backbar()+
-    '<div class="rl-device" style="--case:'+palettes[p.rim]+';--paper:'+palettes[p.paper]+';--radius:'+['30%','50%','12%'][p.icons]+'"><div class="rl-clock"><span>'+day()+'</span><b>RIIZING ♡</b><span>'+weatherIcon()+' '+new Date().toTimeString().slice(0,5)+'</span></div>'+
-    '<button class="rl-widget" data-act="go" data-v="messages">'+art(S.profile.friend,hour()>=21?'sleep':'wave')+'<span><b>'+h(M.name(S.profile.friend))+'</b><br>'+g[0]+'<br><small>'+T(g[1],g[2])+'</small></span></button>'+
-    '<div class="rl-apps">'+apps.map(([route,ic,en,zh],i)=>btn('rl-app',route,'<span style="background:'+palettes[(i+1)%4]+'">'+ic+'</span>'+T(en,zh),'rl-app')).join('')+'</div>'+
-    '<div class="rl-inbox">'+btn('p-float','',T('Ask your companion','詢問夥伴'),'rl-next')+'<b>'+T('Notifications','通知')+'</b>'+btn('go','circle','<span id="rl-count">'+T('Park friends','樂園好友')+'</span> →','rl-next')+
-     btn('mailbox','',M.newMail()+T(' unread letters',' 封未讀信件'),'rl-next')+
-     (weekOld()?btn('go','drive',T('Time to back up your pass','記得備份通行證'),'rl-next'):'')+
-     btn('go','memories',month()+' · '+T('Monthly cards','每月卡片'),'rl-next')+'</div></div>'+
-    '<section class="panel"><h2>'+T('Make it yours','自訂手機')+'</h2><div class="actions">'+cycle('paper',tags[p.paper]+T('Wallpaper','桌布'))+cycle('rim',T('Case','手機殼'))+cycle('icons',T('Icons','圖示'))+cycle('night',T('Evening colours','夜間色彩')+(p.night?' ✓':''))+'</div>'+
-    '<div class="actions">'+btn('install','',T('Add to Home Screen','加入主畫面'))+btn('download','',T('Offline pack','下載離線教材'))+btn('preferences','',T('Text size & motion','文字大小及動態'))+'</div></section></main>'
- });
+ const range={charm:5,ribbon:5,sky:5,window:4,frame:3};
+ M.on('rl-cycle',(key,b)=>{if(Object.hasOwn(range,key))p[key]=(p[key]+1)%range[key];else if(['lamp','night','rest'].includes(key))p[key]=!p[key];M.render();if(key==='night'&&b?.closest('#drawer'))M.actions.preferences()});
  const locations=[['Café','咖啡店','cafe'],['Ferris wheel','摩天輪','wheel'],['Garden','花園','garden'],['Gift shop','禮品店','shop'],['Arcade','遊戲中心','arcade'],['Theatre','劇場','theatre']];
- const voices=[
- ['오늘도 한 걸음씩!','One step at a time!','每天進步一點！'],['같이 간식 먹을까?','Want a snack together?','一起吃點心嗎？'],
- ['오늘 배운 거 기억나?','Remember what you learnt today?','還記得今天學了甚麼嗎？'],['책 한 권 골라 볼래?','Want to pick a book?','想選一本書嗎？'],
- ['우리 팀 최고야!','Our team is the best!','我們這隊最棒！'],['오늘도 와 줘서 고마워!','Thanks for visiting again!','謝謝你今天又來！']
- ];
- M.phoneRecordings=new Set(voices.map(x=>x[0]));
- const chatLine=(id,row)=>'<article class="rl-chat type-'+ids.indexOf(id)+'">'+art(id,'happy')+'<div><b>'+h(M.name(id))+'</b><p lang="ko">'+row[0]+'</p><small>'+T(row[1],row[2])+'</small></div>'+btn('rl-say',id+'|'+row[0],'♪','btn outline')+'</article>';
+ const voices=ids.map(id=>{
+   const {ko,en,zh}=M.friend(id).lines[0];
+   return [ko,en,zh]
+ });
+ const chatLine=(id,row)=>'<article class="rl-chat type-'+ids.indexOf(id)+'">'+art(id,'happy')+'<div><b>'+h(M.name(id))+'</b><p lang="ko">'+row[0]+'</p><small>'+T(row[1],row[2])+'</small></div>'+(M.hasRecording(id,row[0])?M.iconBtn('rl-say',id+'|'+row[0],T('Play','播放')+' · '+M.name(id),'speaker','btn outline'):'')+'</article>';
  M.on('rl-say',v=>{const [id,text]=v.split('|');M.speak(text,S.prefs.speed,id)});
- M.route('messages',()=>page(T('Companion messages','夥伴訊息'),chatLine(S.profile.friend,M.isBirthday()?['생일 축하해!','Happy birthday!','生日快樂！']:timeGreeting())+
+ M.route('messages',()=>page(T('Companion messages','夥伴訊息'),chatLine(S.profile.friend,M.isBirthday()?['생일 축하해! 오늘은 네가 좋아하는 걸 잔뜩 하자.','Happy birthday! Let’s do all your favourite things.','生日快樂！今天一起做你喜歡的事吧！']:timeGreeting())+
   '<p>'+T('Your goal','你的目標')+' · '+S.profile.minutes+' min '+go(path(),T('Study together','一起學習'))+'</p>'+
   ids.map((id,i)=>chatLine(id,voices[i])+go('friend/'+id,T('Visit','探訪')+' · '+h(M.name(id)))+
    (M.friendship(id)>=2?'<div class="rl-letter">'+T('A friendship memory','友誼故事')+' · '+stories[i][0]+'<br>'+T(stories[i][1],stories[i][2])+'</div>':'')).join('')+btn('mailbox','',T('Open letters','打開信件'))));
@@ -76,7 +47,7 @@
    win('hello-'+day());
    M.drawer(h(M.name(id)),chatLine(id,voices[ids.indexOf(id)])+btn('rl-chatback',id,'응, 좋아! · '+T('Sure!','好呀！'),'btn primary'))
  });
- M.on('rl-chatback',id=>M.drawer(h(M.name(id)),chatLine(id,['같이 놀자!','Let’s hang out!','一起玩吧！'])+go('outings',T('Explore together','一起遊玩'))));
+ M.on('rl-chatback',id=>M.drawer(h(M.name(id)),chatLine(id,['우리 어디서 만날까?','Where shall we meet?','我們在哪裡見？'])+go('outings',T('Explore together','一起遊玩'))));
  M.forms.party=data=>{
    const id=data.get('cast'),date=data.get('partydate');if(!ids.includes(id)||!/^\d{4}-\d\d-\d\d$/.test(date))return;
    p.parties[id]=date.slice(5);M.render()
@@ -100,7 +71,7 @@
    const forecast=[T('Automatic','自動'),T('Sunny','晴天'),T('Rain','下雨'),T('Leaves','落葉'),T('Snow','下雪')];
    const target={wheel:'ride',arcade:'claw',cafe:'cafe',shop:'shop',garden:'photo',theatre:'briize'}[key];
    return page(T('Around the park','遊園日誌'),'<section class="panel"><div class="actions">'+cycle('sky',weatherIcon()+' '+forecast[p.sky])+btn('phase','',T('Park time','樂園時段'))+'</div><p>'+T('A new stop every hour. Tap a friend to find them.','每小時更換地點，輕按夥伴尋找他們。')+'</p><div class="rl-cast">'+spots().map(([x,l],i)=>btn('rl-trip',i,art(x,'walk')+T(l[0],l[1]),'rl-cast-btn')).join('')+'</div></section>'+
-    '<div class="rl-scene"><img src="./assets/town/'+key+'.svg" alt="">'+art(id,'wave')+(own('egg-'+key)?'':btn('rl-egg',key,'✦','rl-egg'))+'</div>'+chatLine(id,voices[trip])+go(target,T('Explore','探索')+' · '+T(place[0],place[1]))+
+    '<div class="rl-scene"><img src="./assets/town/'+key+'.svg" alt="">'+art(id,'wave')+(own('egg-'+key)?'':btn('rl-egg',key,'✦','rl-egg'))+'</div>'+chatLine(id,voices[ids.indexOf(id)])+go(target,T('Explore','探索')+' · '+T(place[0],place[1]))+
     '<div class="panel actions">'+go('ride',T('Ferris wheel','摩天輪'))+go('claw',T('Claw machine','夾公仔機'))+go('cafe',T('Order a drink','點飲品'))+
     (activity().size>=3?go('secret',T('Moon garden','月光花園')):T('Study on 3 days to unlock the moon garden.','學習三天解鎖月光花園。'))+'</div>')
  });
@@ -165,8 +136,14 @@
    }[id];
    if(!offer)return html;
    const [route,en,zh]=offer;
-   return html.replace(/<main[^>]*>/,opening=>opening+'<div class="rl-bar">'+btn('go',route,T(en,zh),'rl-call')+btn('go','phone',T('My phone','我的手機'),'rl-next')+'</div>')
+   return html.replace(/<main[^>]*>/,opening=>opening+'<div class="rl-bar">'+btn('go',route,T(en,zh),'rl-call')+'</div>')
  };
+ const directory=M.extraNavigation;
+ M.extraNavigation=()=>directory()+'<div class="actions">'+[
+   ['studyroom','Study room','自習室'],['sixroom','We Little RIIZE','夥伴小聚'],['messages','Messages','訊息'],
+   ['memories','My collection','我的收藏'],['briize','BRIIZE','粉絲天地'],['outings','Outings','遊園日誌'],
+   ['photo','Photo booth','拍貼'],['mistakes','Mistakes','錯題本']
+ ].map(([k,en,zh])=>btn('go',k,T(en,zh),'btn outline')).join('')+'</div>';
  const settings=M.settings;
- M.settings=()=>'<div class="actions">'+btn('go','drive',T('Encrypted backup','加密備份'),'btn outline')+btn('go','phone',T('My phone','我的手機'),'btn outline')+'</div>'+settings();
+ M.settings=()=>'<div class="actions">'+btn('go','drive',T('Encrypted backup','加密備份'),'btn outline')+btn('rl-cycle','night',T('Evening colours','夜間色彩')+(M.S.pocket.night?' ✓':''),'btn outline')+'</div>'+settings();
 })();

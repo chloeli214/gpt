@@ -57,7 +57,7 @@
  const context=()=>p.six.chat.at(-1);
  M.on('six-chat',v=>{p.six.chat=[...p.six.chat,+v].slice(-6);M.render();document.querySelector('#six-replies')?.scrollIntoView({block:'nearest'})});
  M.on('six-forget',()=>{p.six.chat=[];p.six.calls={};M.render()});
- M.route('sixchat',()=>M.phonePage(T('Six together','六人聊天室'),'<div class="ls">'+go('sixroom',T('Companions','夥伴'))+box(T('Guided group chat · our day off','引導式群聊 · 休假日'),
+ M.route('sixchat',()=>M.parkPage(T('Six together','六人聊天室'),'<div class="ls">'+go('sixroom',T('Companions','夥伴'))+box(T('Guided group chat · our day off','引導式群聊 · 休假日'),
  group.map((x,i)=>bubble(ids[i],x)).join('')+p.six.chat.map(i=>bubble('',reply[i].slice(0,3))+bubble(['stone','deer','puppy','duck','bear','cat'][i],reply[i].slice(3))).join('')+
  '<div id="six-replies">'+row(reply.map((x,i)=>(context()<3)===(i>=3)?b('six-chat',i,x[0]):'').join(''))+'</div>'+go('sixroom',T('See their diaries','看夥伴日記')))+'</div>'));
  const say=()=>{const i=ids.indexOf(selected);return call===0?samples[i].slice(1):(branch?gentle:notes)[i]};
@@ -91,7 +91,7 @@
  M.asleep=()=>p.six.night&&(now()>=21||now()<7);
  M.on('six-night',()=>{p.six.night=!p.six.night;M.render()});
  M.sixNight=()=>row(b('six-night','',T('Sleepover','睡衣派對')+' · 21:00–07:00 · '+(p.six.night?T('On','開'):T('Off','關')),p.six.night)+go('sixroom',T('Companions','夥伴')));
- M.route('sixroom',()=>M.phonePage(T('We Little RIIZE','夥伴小聚'),'<div class="ls">'+greet()+row(go('sixchat',T('Group chat','群聊'))+go('messages',T('Letters & messages','信件與訊息'))+go('studyroom',T('Study room','自習室')))+phone()+diary()+story()+
+ M.route('sixroom',()=>M.parkPage(T('We Little RIIZE','夥伴小聚'),'<div class="ls">'+greet()+row(go('sixchat',T('Group chat','群聊'))+go('messages',T('Letters & messages','信件與訊息'))+go('studyroom',T('Study room','自習室')))+phone()+diary()+story()+
  box(T('Sleepover','睡衣派對'),'<div class="ls-night">'+ids.map(id=>art(id,M.asleep()?'sleep':'moon-pajamas')).join('')+'</div>'+M.sixNight()+go('cottage',T('Visit cottage','前往小屋')))+
  box(T('Birthday party','生日派對'),(M.isBirthday()?M.vignette('birthday')+ids.map((id,i)=>bubble(id,[['생일 축하해!','Happy birthday!','生日快樂！'],['소원을 빌어 봐!','Make a wish!','許個願！'],['오늘은 네가 주인공이야!','Today is your day!','今天你是主角！']][i%3])).join(''):'')+
  b('events','',M.isBirthday()?T('Birthday gift & events','生日禮物與活動'):T('Set a birthday','設定生日')) )+'</div>'));

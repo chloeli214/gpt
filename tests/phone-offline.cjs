@@ -6,7 +6,7 @@ const base='http://127.0.0.1:'+port;
 const fs=require('node:fs'),path=require('node:path');
 const sandbox=fs.mkdtempSync(path.join(require('node:os').tmpdir(),'circle-preview-'));
 const testDb=path.join(sandbox,'synthetic.sqlite');
-const server=spawn(process.execPath,['server.mjs','--local-friends'],{
+const server=spawn(process.execPath,['offline.mjs',String(port)],{
   env:{...process.env,PORT:String(port),RENDER_EXTERNAL_HOSTNAME:'',FRIENDS_LOCAL_FILE:testDb},stdio:['ignore','pipe','inherit']
 });
 (async()=>{
@@ -36,11 +36,11 @@ const server=spawn(process.execPath,['server.mjs','--local-friends'],{
     setTimeout(()=>resolve([false,count]),90000);
    })
  });
- assert.deepEqual(pack,[true,1849]);console.log('Cached',pack[1]);
+ assert.deepEqual(pack,[true,1898]);console.log('Cached',pack[1]);
  await c.setOffline(true);await p.reload();await login();
- for(const r of ['studyroom','shadowlab','tales','mockexam','wordlens','recall','retrylab','sixroom','sixchat','textschool','phone','briize','cottage','outings','place/cafe','place/wheel','place/garden','place/theatre','place/arcade','place/post']){
+ for(const r of ['studyroom','shadowlab','tales','mockexam','wordlens','recall','retrylab','sixroom','sixchat','textschool','messages','briize','cottage','outings','place/cafe','place/wheel','place/garden','place/theatre','place/arcade','place/post']){
   await p.evaluate(v=>ML.go(v),r);assert.equal(await p.evaluate(()=>ML.current),r)
  }
- assert.deepEqual(errors,[]);console.log('Offline study and companions, sign-in, phone, club, home, outings and six attractions OK')
+ assert.deepEqual(errors,[]);console.log('Offline study and companions, sign-in, messages, club, home, outings and six attractions OK')
  }finally{await browser?.close();server.kill();fs.rmSync(sandbox,{recursive:true,force:true})}
 })().catch(e=>{console.error(e);process.exitCode=1});

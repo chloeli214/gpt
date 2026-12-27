@@ -185,9 +185,19 @@
     try{
       for(const entry of queue){
         if(serial!==speechSerial)break;
-        const reader=M.voiceBus==='voice'&&!M.courseLine(entry)&&!M.hasRecording(id,entry)?'':id;
+        const generic=M.voiceBus==='voice'&&M.followCompanion()&&!chat&&!preview;
+        const reader=M.recordedReader?M.recordedReader(entry,id,generic):id;
+        M.speakerId=reader;
+        if(reader&&M.characterLevel(reader)===0){M.toast(M.T('This reader is muted in Voices.','此角色已在語音設定中靜音。'));break}
+        const recorded=!chat?.local&&(preview||S.shelf.voice.fish)&&M.hasRecording(reader,entry);
+        if(M.voiceBus==='mascot'&&!recorded&&S.shelf.voice.fish&&!chat&&!preview&&M.offerReading){
+          M.offerReading(entry,id,speed);break
+        }
         const local=await M.speechSource(entry,reader,request.signal,preview,chat);
         if(serial!==speechSerial){if(local?.startsWith('blob:'))URL.revokeObjectURL(local);break}
+        if(recorded&&!local&&!chat?.status){
+          M.toast(M.T('Recording unavailable. Reconnect and tap again.','未能讀取錄音。請連線再試。'));break
+        }
         if(local){
           chat?.status?.('saved');
           const ok=await new Promise(resolve=>{
@@ -213,16 +223,18 @@
           if(ok||serial!==speechSerial)continue
         }
         if(chat?.status){chat.status(local?'failed':'pending');break}
+        if(recorded){M.toast(M.T('Playback failed. Tap to retry.','播放失敗，請再試。'));break}
         if(preview&&!M.hasRecording(reader,entry)){
           if(local){const info=document.querySelector('#drawer .fish-status');if(info)info.textContent=M.T('Could not play this preview. Try again.','無法試聽，請重試。')}
           break
         }
+        if(!chat?.local&&S.shelf.voice.fish&&M.followCompanion())M.toast(M.T('Device reading · no character recording','裝置朗讀 · 未有角色錄音'));
         const synth=globalThis.speechSynthesis;
         const voice=M.pickVoice(reader);
         if(!voice){M.toast(M.T('Korean audio is unavailable on this device. Open the transcript to read along.','此裝置無法播放韓語語音，可展開逐字稿閱讀。'));break}
         await new Promise(resolve=>{
           const u=utterance=new SpeechSynthesisUtterance(entry);
-          u.lang='ko-KR';u.voice=voice;u.rate=M.voiceRate(id,speed);
+          u.lang='ko-KR';u.voice=voice;u.rate=M.voiceRate(reader,speed);
           M.updateVoice();
           const stalled=setTimeout(()=>{if(utterance===u){M.stopAudio();M.toast(M.T('Speech timed out. Try again.','語音逾時，請重試。'))}},Math.max(30000,entry.length*1100));
           u.onend=u.onerror=cancelLine=()=>{clearTimeout(stalled);if(utterance===u){utterance=cancelLine=null}resolve()};

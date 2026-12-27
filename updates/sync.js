@@ -126,11 +126,9 @@
     (!vault?'':active?'<div class="actions">'+action('now',T('Sync now','立即同步'))+action('show',T('Show pairing code','顯示配對碼'))+action('unlink',T('Disconnect this device','中斷這部裝置'))+action('delete',T('Delete cloud copy for all devices','刪除所有裝置共用的雲端副本'))+'</div>':
      action('new',T('Start on this device','在這部裝置開始'))+'<form data-form="pair-study" class="paper-form"><label class="field">'+T('Or enter the code from your first device','或輸入第一部裝置的配對碼')+'<input type="password" name="pairing" maxlength="80" required autocomplete="off" autocapitalize="none" spellcheck="false"></label><button class="btn primary">'+T('Pair & merge','配對並合併')+'</button></form>')+'</section>'
  }
- M.route('sync',()=>M.phonePage(T('Automatic sync','自動同步'),ui()+'<p>'+T('Use the same browser on each device. Allow a moment after studying, then look for Synced. Offline changes are retried when you return. Each completed activity is kept. For overlapping study timers and identical attempts the larger count is kept.','每部裝置請固定使用同一瀏覽器。學習後請稍候並確認已同步。離線進度會在重新連線後重試。保留已完成活動，重疊計時和相同作答次數取較大值。')+'</p>'));
+ M.route('sync',()=>M.parkPage(T('Automatic sync','自動同步'),ui()+'<p>'+T('Use the same browser on each device. Allow a moment after studying, then look for Synced. Offline changes are retried when you return. Each completed activity is kept. For overlapping study timers and identical attempts the larger count is kept.','每部裝置請固定使用同一瀏覽器。學習後請稍候並確認已同步。離線進度會在重新連線後重試。保留已完成活動，重疊計時和相同作答次數取較大值。')+'</p>'));
  const settings=M.settings;
  M.settings=()=>btn('go','sync','☁ '+T('Study sync','學習同步'),'btn primary')+settings();
- const phone=M.routes.phone;
- M.routes.phone=()=>phone().replace('<div class="rl-inbox">',()=>'<div class="rl-inbox">'+btn('go','sync','☁ '+T('Study sync','學習同步')+' · <span data-sync-status>'+h(lastStatus)+'</span>','rl-next'));
  const show=()=>M.drawer(T('Private pairing code','私人配對碼'),'<p>'+T('On your other device, sign in to a local pass and go to Settings → Study sync. Keep this code private.','在另一部裝置登入本機通行證，前往設定 → 學習同步。請保密此代碼。')+'</p><code id="pair-secret" style="overflow-wrap:anywhere;user-select:all;-webkit-user-select:all">'+vault.value.code+'</code><div class="actions">'+btn('study-copy','',T('Copy','複製'),'btn primary')+'</div>');
  const clearCode=()=>{const el=document.querySelector('#pair-secret');if(el){el.textContent='';M.closeDrawer()}};
  document.querySelector('#drawer').addEventListener('close',clearCode);

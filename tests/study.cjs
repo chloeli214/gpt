@@ -6,7 +6,7 @@ const base='http://127.0.0.1:'+port;
 const fs=require('node:fs'),path=require('node:path');
 const sandbox=fs.mkdtempSync(path.join(require('node:os').tmpdir(),'circle-preview-'));
 const testDb=path.join(sandbox,'synthetic.sqlite');
-const server=spawn(process.execPath,['server.mjs','--local-friends'],{
+const server=spawn(process.execPath,['offline.mjs',String(port)],{
   env:{...process.env,PORT:String(port),RENDER_EXTERNAL_HOSTNAME:'',FRIENDS_LOCAL_FILE:testDb},stdio:['ignore','pipe','inherit']
 });
 (async()=>{
@@ -32,8 +32,8 @@ const server=spawn(process.execPath,['server.mjs','--local-friends'],{
   if(await p.locator('.setup-bar').count())await p.click('.setup-bar [data-v=park]')
  };
  const go=v=>p.evaluate(x=>ML.go(x),v),click=(act,v)=>p.locator('[data-act="'+act+'"]'+(v!==undefined?'[data-v="'+v+'"]':'')).first().click();
- await p.goto(base);await login();await go('park');await click('go','phone');
- await click('rl-app','studyroom');await click('minutes',20);
+ await p.goto(base);await login();await go('park');
+ await click('go','studyroom');await click('minutes',20);
  assert.equal(await p.evaluate(()=>ML.S.profile.minutes),20);
  for(const width of [320,390,820,1360]){
    await p.setViewportSize({width,height:840});

@@ -93,13 +93,17 @@ for(const [target,modules] of [['core',['drive']],['main',['phone','briize','stu
   await writeFile(file,sources.join('\n;\n'));
 }
 await change('precache.js','hk8-circle-','hk9-phone-');
-await change('app/park.js','${map()}','${M.phoneBar()}${map()}');
-await change('app/main.js','M.refreshGreeting();','M.phonePhase();M.refreshGreeting();');
-await change('app/main.js','M.afterLife?.(route,arg);','M.afterPhone(route);M.afterLife?.(route,arg);');
+await change('app/park.js','${map()}','${M.parkShortcuts()}${map()}');
+await change('app/main.js',"  const initial=S.joined?",`  // Saved links and passes from the previous phone screen return to the park.
+  if(location.hash==='#phone')history.replaceState(null,'','#park');
+  if(S.last==='phone')S.last='park';
+  const initial=S.joined?`);
+await change('app/main.js','M.refreshGreeting();','M.parkPhase();M.refreshGreeting();');
+await change('app/main.js','M.afterLife?.(route,arg);','M.afterShortcuts(route);M.afterLife?.(route,arg);');
 await change('app/main.js',"['lesson','cards','dictionary'","['briize','lesson','cards','dictionary'");
 await change('app/interior.js','styles:structuredClone(S.plus.styles),placed','sizes:{...S.pocket.sizes},styles:structuredClone(S.plus.styles),placed');
 await change('app/interior.js',"S.world.wall=l?.wall", "S.pocket.sizes=M.cleanSizes(l?.sizes);S.world.wall=l?.wall");
-await change('app/pocket.js',"const offerHidden=()=>M.current==='welcome';","const offerHidden=()=>M.current==='welcome'||(!open&&['phone','drive'].includes(M.current));");
+await change('app/pocket.js',"const offerHidden=()=>M.current==='welcome';","const offerHidden=()=>M.current==='welcome'||(!open&&M.current==='drive');");
 
 await change('app/accounts.js','M.local={circleKey,',(await readFile('social/link.inc','utf8'))+'   M.local={syncLink,circleKey,');
 await change('app/accounts.js','rev++;recovered=false','rev++;recovered=false;M.queueStudySync?.()');
@@ -111,10 +115,10 @@ await change('app/fish.js','/*saved-pairs*/[]',()=>JSON.stringify(saved));
 await change('app/cards.js','const mark=(w,stage)=>','const mark=M.rateStudyWord=(w,stage)=>');
 await change('app/course-map.js',"${btn('go','levels'",()=>"${btn('go','studyroom',T('Study room','自習室'),'btn primary')}${btn('go','levels'");
 await change('app/lookup.js',"['trail','levels'","['studyroom','wordlens','retrylab','sixroom','sixchat','textschool','tales','shadowlab','messages','briize','trail','levels'");
-await change('app/main.js','M.afterPhone(route);',`if(!setup){
+await change('app/main.js','M.afterShortcuts(route);',`if(!setup){
       const target=app.querySelector('main .backbar,main .rl-bar');
       if(target)target.insertAdjacentHTML('beforeend',M.lensButton())
     }
-    M.afterPhone(route);`);
+    M.afterShortcuts(route);`);
 
 await change('app/sound.js',"'next-track','speak',","'next-track','chat-voice','speak',");
